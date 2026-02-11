@@ -1,3 +1,14 @@
 spring:
   application:
     name: banking
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/banking_db
+    username: springuser
+    password: password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
