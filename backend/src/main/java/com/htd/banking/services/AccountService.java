@@ -7,6 +7,7 @@ import com.htd.banking.model.Account;
 import com.htd.banking.model.User;
 import com.htd.banking.repository.AccountRepository;
 import com.htd.banking.repository.UserRepository;
+import com.htd.banking.utility.AccountNumberGenerator;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,16 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
         this.userRepository = userRepository;
     }
 
+    //auto generate an account number and create account
+    @Transactional
+    public Account createAccount(User user) {
+        //check if user exists first
+        User currentUser = userRepository.findById(user.getUserId())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        String generatedAccNumber = AccountNumberGenerator
+                .generateAccountNumber(currentUser.getUserId());
+        return createAccount(user, generatedAccNumber);
+    }
 
     @Override
     @Transactional
