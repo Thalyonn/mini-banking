@@ -1,0 +1,101 @@
+package com.htd.banking.services;
+
+import com.htd.banking.exception.AccountAlreadyExistsException;
+import com.htd.banking.exception.AccountNotFound;
+import com.htd.banking.exception.UserNotFoundException;
+import com.htd.banking.model.Account;
+import com.htd.banking.model.User;
+import com.htd.banking.repository.AccountRepository;
+import com.htd.banking.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Service
+public class AccountService implements com.htd.banking.interfaces.AccountService {
+    private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
+    public AccountService(AccountRepository accountRepository, UserRepository userRepository) {
+        this.accountRepository = accountRepository;
+        this.userRepository = userRepository;
+    }
+
+
+
+    @Override
+    @Transactional
+    public Account createAccount(User user, String accountNumber) {
+        //check if user exists first
+        User currentUser = userRepository.findById(user.getUserId())
+                .orElseThrow(() -> new UserNotFoundException("User not found")); //not externalized
+        //check if account already exists
+        accountRepository.findByAccountNumber(accountNumber)
+                .ifPresent(
+                        acc -> {
+                            throw new AccountAlreadyExistsException
+                                    ("Account number already exists: " + accountNumber);
+                        });
+
+        //create the account and save to repo
+        Account newAccount = new Account();
+        newAccount.setAccountNumber(accountNumber);
+        newAccount.setUser(currentUser);
+        newAccount.setBalance(BigDecimal.ZERO);
+        accountRepository.save(newAccount);
+        return null;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal getBalance(String accountNumber) {
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new AccountNotFound("Account not found"));
+
+
+        return account.getBalance();
+    }
+
+    @Override
+    @Transactional
+    public Account updateBalance(String accountNumber, BigDecimal newBalance) {
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new AccountNotFound("Account not found"));
+        // **add verifications for balance here**
+        account.setBalance(newBalance);
+        return accountRepository.save(account);
+    }
+
+    @Override
+    public List<Account> getAllAccounts() {
+        return List.of();
+    }
+
+    @Override
+    public Page<Account> getAllAccounts(Pageable pageable) {
+        return null;
+    }
+
+    @Override
+    public List<Account> getAccountsByUser(Long userId) {
+        return List.of();
+    }
+
+    @Override
+    public Page<Account> getAccountsByUser(Long userId, Pageable pageable) {
+        return null;
+    }
+
+    @Override
+    public Account getAccountById(Long accountId) {
+        return null;
+    }
+
+    @Override
+    public Account getAccountByNumber(String accountNumber) {
+        return null;
+    }
+}
