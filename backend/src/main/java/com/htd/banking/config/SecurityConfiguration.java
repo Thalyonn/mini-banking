@@ -9,6 +9,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.util.Objects;
+
 /**
  * The type Security configuration.
  */
@@ -28,14 +30,20 @@ public class SecurityConfiguration {
         http
                 .csrf(csrf -> csrf.disable()) //only disabled for dev purposes
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers( "/css/**", "/js/**").permitAll()
+                        .requestMatchers(
+                                "/", "/index.html", "/app.html", "/login", "/register",
+                                "/login.html", "/favicon.ico", "/assets/**",
+                                "/css/**", "/js/**", "/images/**", "/error")
+                        .permitAll()
 
                         .anyRequest().authenticated()
                 ).formLogin(
-                    form -> form.loginPage("/login")
-                            .loginPage("/login.html") //serve the login.html
+                    form -> form
+                            .loginPage("/login") //serve the login.html
                             .loginProcessingUrl("/login") //letting spring handle the POST /login
-                            .defaultSuccessUrl("/index.html", true)
+                            .successHandler((request, response, authentication) -> {
+                                response.sendRedirect("/");
+                            })
                             .permitAll()
 
                 )
