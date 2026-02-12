@@ -12,7 +12,7 @@ export interface Account {
   providedIn: 'root'
 })
 export class AccountService {
-  private baseUrl = '/user/account'; // relative path to Spring Boot
+  private baseUrl = '/api/accounts'; // relative path to Spring Boot
 
   constructor(private http: HttpClient) {}
 
@@ -21,10 +21,20 @@ export class AccountService {
   }
 
   deposit(id: number, amount: number): Observable<Account> {
-    return this.http.post<Account>(`${this.baseUrl}/${id}/deposit?amount=${amount}`, {});
+    const body = new URLSearchParams();
+    body.set('amount', amount.toString());
+    return this.http.post<Account>(`${this.baseUrl}/${id}/deposit`, body.toString(), {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      withCredentials: true
+    });
   }
 
   withdraw(id: number, amount: number): Observable<Account> {
-    return this.http.post<Account>(`${this.baseUrl}/${id}/withdraw?amount=${amount}`, {});
+    const body = new URLSearchParams();
+    body.set('amount', amount.toString());
+    return this.http.post<Account>(`${this.baseUrl}/${id}/withdraw`, body.toString(), {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      withCredentials: true
+    });
   }
 }

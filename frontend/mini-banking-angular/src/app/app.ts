@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { AccountService, Account } from './services/account';
+import { HeaderComponent } from './header/header';
 
 
 @Component({
@@ -9,7 +10,7 @@ import { AccountService, Account } from './services/account';
   templateUrl: './app.html',
   styleUrls: ['./app.css'],
   standalone: true,
-  imports: [CommonModule, RouterOutlet]
+  imports: [CommonModule, RouterOutlet, HeaderComponent]
 })
 export class App implements OnInit {
   accounts: Account[] = [];

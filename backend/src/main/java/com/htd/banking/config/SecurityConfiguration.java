@@ -37,22 +37,36 @@ public class SecurityConfiguration {
                 .csrf(csrf -> csrf.disable()) //only disabled for dev purposes
                 .cors(cors -> {})
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/", "/index.html", "/app.html", "/login", "/register",
-                                "/login.html", "/favicon.ico", "/assets/**",
-                                "/css/**", "/js/**", "/images/**", "/error", "/transaction-form.html")
-                        .permitAll()
-
-                        .anyRequest().authenticated()
-                ).formLogin(
-                    form -> form
-                            //.loginPage("/login") //serve the login.html
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll()
+                ).formLogin(form -> form
                             .loginProcessingUrl("/login")
-                            .defaultSuccessUrl("/accounts", true)
-                            .permitAll()
-
+                            .successHandler((request,
+                                             response,
+                                             authentication) ->
+                                    response.setStatus(HttpServletResponse.SC_OK)
+                            )
+                            .failureHandler((request,
+                                             response,
+                                             exception) ->
+                                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)
+                            )
                 )
-                .logout(LogoutConfigurer::permitAll);
+                .exceptionHandling(ex ->
+                            ex.authenticationEntryPoint((request,
+                                                         response,
+                                                         authException) ->
+                                            response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
+                                    )
+                        )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessHandler(((request,
+                                                response,
+                                                authentication) ->
+                                    response.setStatus(HttpServletResponse.SC_OK)
+                                ))
+                );
         return http.build();
     }
 

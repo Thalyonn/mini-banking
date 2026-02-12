@@ -21,6 +21,7 @@ export class AuthService {
 
   logout() {
     return this.http.post('/logout', {}, {
+      responseType: 'text',
       withCredentials: true
     })
   }

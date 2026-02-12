@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../services/auth';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router'
 
 @Component({
   selector: 'app-login',
@@ -9,17 +10,23 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule]
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
+  message: string | null = null;
   username = '';
   password = '';
-  message = '';
 
-  constructor(private authService: AuthService) {}
+  constructor(private authService: AuthService, private router: Router) {}
+
+  ngOnInit(): void {
+    this.message = history.state?.['message'] ?? null;
+  }
 
   onSubmit() {
     this.authService.login(this.username, this.password).subscribe({
-      next: () => this.message = 'Login successful!',
-      error: () => this.message = 'Login failed. Please check your credentials.'
+      next: () => this.router.navigate(['/accounts']),
+      error: () => this.router.navigate(['/login'], {
+          state: { message: 'Invalid Credentials' }
+        })
     });
   }
 }
