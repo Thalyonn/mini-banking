@@ -25,7 +25,6 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
     }
 
 
-
     @Override
     @Transactional
     public Account createAccount(User user, String accountNumber) {
@@ -112,4 +111,5 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
                 .orElseThrow(() -> new AccountNotFound("Account not found"));
 
     }
+
 }
