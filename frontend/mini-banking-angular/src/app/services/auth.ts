@@ -18,4 +18,10 @@ export class AuthService {
       withCredentials: true
     });
   }
+
+  logout() {
+    return this.http.post('/logout', {}, {
+      withCredentials: true
+    })
+  }
 }

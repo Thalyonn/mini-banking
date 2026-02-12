@@ -1,5 +1,6 @@
 package com.htd.banking.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -39,17 +40,15 @@ public class SecurityConfiguration {
                         .requestMatchers(
                                 "/", "/index.html", "/app.html", "/login", "/register",
                                 "/login.html", "/favicon.ico", "/assets/**",
-                                "/css/**", "/js/**", "/images/**", "/error")
+                                "/css/**", "/js/**", "/images/**", "/error", "/transaction-form.html")
                         .permitAll()
 
                         .anyRequest().authenticated()
                 ).formLogin(
                     form -> form
-                            .loginPage("/login") //serve the login.html
-                            .loginProcessingUrl("/login") //letting spring handle the POST /login
-                            .successHandler((request, response, authentication) -> {
-                                response.sendRedirect("/");
-                            })
+                            //.loginPage("/login") //serve the login.html
+                            .loginProcessingUrl("/login")
+                            .defaultSuccessUrl("/accounts", true)
                             .permitAll()
 
                 )
