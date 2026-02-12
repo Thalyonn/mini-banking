@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 @Service
@@ -104,10 +105,14 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
     }
     @Override
     public List<Transaction> getTransactionsByAccount(String accountNumber){
-        return transactionRepository.findByAccountNumber(accountNumber);
+        List<Transaction> transactions = transactionRepository.findByAccountNumber(accountNumber);
+        transactions.sort(Comparator.comparing(Transaction::getTimestamp).reversed());
+
+        return transactions;
     }
     @Override
     public Page<Transaction> getTransactionsByAccount(String accountNumber, Pageable pageable){
+
         return transactionRepository.findByAccountNumber(accountNumber,pageable);
 
     }
