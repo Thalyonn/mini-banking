@@ -25,7 +25,6 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
     }
 
 
-
     @Override
     @Transactional
     public Account createAccount(User user, String accountNumber) {
@@ -98,4 +97,5 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
     public Account getAccountByNumber(String accountNumber) {
         return null;
     }
+
 }
