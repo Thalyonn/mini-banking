@@ -54,8 +54,8 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
         newAccount.setAccountNumber(accountNumber);
         newAccount.setUser(currentUser);
         newAccount.setBalance(BigDecimal.ZERO);
-        accountRepository.save(newAccount);
-        return null;
+        return accountRepository.save(newAccount);
+
     }
 
     @Transactional(readOnly = true)
