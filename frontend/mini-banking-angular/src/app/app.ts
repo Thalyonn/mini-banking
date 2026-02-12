@@ -1,12 +1,24 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { AccountService, Account } from './services/account';
+
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrls: ['./app.css'],
+  standalone: true,
+  imports: [CommonModule, RouterOutlet]
 })
-export class App {
-  protected readonly title = signal('mini-banking-angular');
+export class App implements OnInit {
+  accounts: Account[] = [];
+
+  constructor(private accountService: AccountService) {}
+
+  ngOnInit() {
+//     this.accountService.getAccounts().subscribe(data => {
+//       this.accounts = data;
+//     });
+  }
 }
