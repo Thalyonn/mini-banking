@@ -9,18 +9,19 @@ import com.htd.banking.repository.TransactionRepository;
 import com.htd.banking.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-
+@Service
 public class TransactionService implements com.htd.banking.interfaces.TransactionService {
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
     private final UserRepository userRepository;
 
-    private TransactionService(AccountRepository accountRepository, TransactionRepository transactionRepository,UserRepository userRepository){
+    public TransactionService(AccountRepository accountRepository, TransactionRepository transactionRepository,UserRepository userRepository){
         this.accountRepository =accountRepository;
         this.transactionRepository =transactionRepository;
         this.userRepository =userRepository;
@@ -38,7 +39,6 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
             BigDecimal senderBalance = accountService.getBalance(senderAccount);
             BigDecimal receiverBalance = accountService.getBalance(receiverAccount);
             if(senderBalance.compareTo(amount)>=0){
-
                 accountService.updateBalance(senderAccount,senderBalance.subtract(amount));
                 accountService.updateBalance(receiverAccount,senderBalance.add(amount));
 
@@ -48,6 +48,7 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
                 transaction.setAmount(amount);
                 transactionRepository.save(transaction);
                 return transaction;
+
             }else{
                 throw new InsufficientBalanceException("Sender has insufficient balance");
             }
