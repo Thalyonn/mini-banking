@@ -1,5 +1,7 @@
 package com.htd.banking.services;
 
+import com.htd.banking.exception.InsufficientBalanceException;
+import com.htd.banking.exception.NegativeAmountException;
 import com.htd.banking.model.Account;
 import com.htd.banking.model.Transaction;
 import com.htd.banking.repository.AccountRepository;
@@ -7,64 +9,56 @@ import com.htd.banking.repository.TransactionRepository;
 import com.htd.banking.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-
+@Service
 public class TransactionService implements com.htd.banking.interfaces.TransactionService {
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
+    private final UserRepository userRepository;
 
-    private TransactionService(AccountRepository accountRepository, TransactionRepository transactionRepository){
+    public TransactionService(AccountRepository accountRepository, TransactionRepository transactionRepository,UserRepository userRepository){
         this.accountRepository =accountRepository;
         this.transactionRepository =transactionRepository;
+        this.userRepository =userRepository;
     }
     @Override
     @Transactional
     public Transaction transferFunds(String senderAccount, String receiverAccount, BigDecimal amount, String description){
-        Optional<Account> accountSenderOpt = accountRepository.findByAccountNumber(senderAccount);
-        Optional<Account> accountReceiverOpt = accountRepository.findByAccountNumber(receiverAccount);
+        AccountService accountService =new AccountService(accountRepository,userRepository);
 
+        Account accountSender = accountService.getAccountByNumber(senderAccount);
+        Account accountReceiver = accountService.getAccountByNumber(receiverAccount);
 
-        if (accountSenderOpt.isPresent() & accountReceiverOpt.isPresent()) {
-            if (amount.compareTo(BigDecimal.ZERO) >0) {
-                Account accountSender = accountSenderOpt.get();
-                Account accountReceiver = accountSenderOpt.get();
+        if (amount.compareTo(BigDecimal.ZERO) >0) {
 
-                BigDecimal senderBalance = accountSender.getBalance();
-                BigDecimal receiverBalance = accountReceiver.getBalance();
-                if(senderBalance.compareTo(amount)>=0){
-                    accountSender.setBalance(senderBalance.subtract(amount));
-                    accountReceiver.setBalance(receiverBalance.add(amount));
+            BigDecimal senderBalance = accountService.getBalance(senderAccount);
+            BigDecimal receiverBalance = accountService.getBalance(receiverAccount);
+            if(senderBalance.compareTo(amount)>=0){
+                accountService.updateBalance(senderAccount,senderBalance.subtract(amount));
+                accountService.updateBalance(receiverAccount,senderBalance.add(amount));
 
-                    accountRepository.save(accountSender);
-                    accountRepository.save(accountReceiver);
+                Transaction transaction = new Transaction();
+                transaction.setSenderAccount(accountSender);
+                transaction.setReceiverAccount(accountReceiver);
+                transaction.setAmount(amount);
+                transactionRepository.save(transaction);
+                return transaction;
 
-                    Transaction transaction = new Transaction();
-                    transaction.setSenderAccount(accountSender);
-                    transaction.setReceiverAccount(accountReceiver);
-                    transaction.setAmount(amount);
-                    transactionRepository.save(transaction);
-                    return transaction;
-                }else{
-                    //throw new Exception("Sender has insufficient balance")
-                    return null;
-                }
-
-            } else {
-                //throw new Exception("Amount should be a positive number");
-                return null;
+            }else{
+                throw new InsufficientBalanceException("Sender has insufficient balance");
             }
-        } else{
-            //if (accountReceiver==null)
-                //throw new Exception("Receiver account number does not exist");
-            //else throw new Exception("Sender account number does not exist");
-                return null;
-        }
 
+        } else {
+            throw new NegativeAmountException("Amount cannot be a negative number");
+        }
     }
+
+
     @Override
     public List<Transaction> getTransactionsByAccount(String accountNumber){
         return transactionRepository.findByAccountNumber(accountNumber);
