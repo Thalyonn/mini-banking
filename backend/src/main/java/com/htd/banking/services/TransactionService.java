@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 @Service
@@ -46,6 +47,8 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
                 transaction.setSenderAccount(accountSender);
                 transaction.setReceiverAccount(accountReceiver);
                 transaction.setAmount(amount);
+                transaction.setDescription(description);
+                transaction.setTimestamp(LocalDateTime.now());
                 transactionRepository.save(transaction);
                 return transaction;
 

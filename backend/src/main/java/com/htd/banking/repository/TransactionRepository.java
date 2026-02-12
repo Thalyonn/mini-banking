@@ -18,4 +18,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             " (t.senderAccount) =  :accountNumber OR (t.receiverAccount) = :accountNumber")
     Page<Transaction> findByAccountNumber(String accountNumber, Pageable pageable);
 
+    Transaction findByTransactionId(Long id);
+
 }
