@@ -69,33 +69,47 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Account> getAllAccounts() {
-        return List.of();
+        return accountRepository.findAll();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<Account> getAllAccounts(Pageable pageable) {
-        return null;
+        return accountRepository.findAll(pageable);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Account> getAccountsByUser(Long userId) {
-        return List.of();
+        User currentUser = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        return accountRepository.findByUser(currentUser);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<Account> getAccountsByUser(Long userId, Pageable pageable) {
-        return null;
+        User currentUser = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        return accountRepository.findByUser(currentUser, pageable);
     }
 
     @Override
     public Account getAccountById(Long accountId) {
-        return null;
+        return accountRepository.findById(accountId)
+                .orElseThrow(() -> new AccountNotFound("Account not found"));
+
     }
 
     @Override
     public Account getAccountByNumber(String accountNumber) {
-        return null;
+        return accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new AccountNotFound("Account not found"));
+
     }
 
 }
