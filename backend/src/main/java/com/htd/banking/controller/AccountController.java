@@ -45,24 +45,6 @@ public class AccountController {
         return ResponseEntity.ok(new BalanceResponse(accountNumber, balance));
     }
 
-    @PostMapping("/{accountNumber}/deposit")
-    public ResponseEntity<AccountResponse> deposit(
-            @PathVariable String accountNumber,
-            @Valid @RequestBody TransactionRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) {
-        Account updated = accountService.deposit(accountNumber, request.getAmount(), userDetails);
-        return ResponseEntity.ok(new AccountResponse(updated));
-    }
-
-    @PostMapping("/{accountNumber}/withdraw")
-    public ResponseEntity<AccountResponse> withdraw(
-            @PathVariable String accountNumber,
-            @Valid @RequestBody TransactionRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) {
-        Account updated = accountService.withdraw(accountNumber, request.getAmount(), userDetails);
-        return ResponseEntity.ok(new AccountResponse(updated));
-    }
-
     @GetMapping
     public ResponseEntity<List<AccountResponse>> getMyAccounts(@AuthenticationPrincipal UserDetails userDetails) {
         if (userDetails == null) {
