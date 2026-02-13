@@ -12,7 +12,7 @@ export class LandingPage {
   constructor(private router: Router) {}
 
   goToLogin() {
-    this.router.navigate(['/singin']);
+    this.router.navigate(['/signin']);
   }
 
   goToRegister() {
