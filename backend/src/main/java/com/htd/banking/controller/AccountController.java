@@ -31,6 +31,9 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(@AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails == null) {
+            System.out.println("No authenticated user found!");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build(); }
         Optional<User> user = userService.getUserByUsername(userDetails.getUsername());
         if(user.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

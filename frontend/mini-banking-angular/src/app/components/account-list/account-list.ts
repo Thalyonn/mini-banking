@@ -1,35 +1,48 @@
 import { Component, OnInit } from '@angular/core';
-import { AccountService, Account, AccountResponse, AccountsResponse } from '../../services/account';
 import { HttpClient } from '@angular/common/http';
-import { CurrencyPipe } from '@angular/common';
+
+export interface Account {
+  accountNumber: string;
+  balance: number;
+}
 
 @Component({
   selector: 'app-account-list',
   templateUrl: './account-list.html',
-  imports: [CurrencyPipe],
   styleUrls: ['./account-list.css']
 })
-
 export class AccountListComponent implements OnInit {
-
-  accounts: AccountResponse[] = [];
-  totalPages = 0;
-  currentPage = 0;
+  private componentUrl = '/api/accounts';
+  accounts: Account[] = [];
   error = '';
 
-  constructor( private accountService: AccountService ) {}
+  constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
-    this.accountService.getAccounts().subscribe((data: AccountsResponse) => {
-      if (Array.isArray(data)) {
-        this.accounts = data; // plain list
-        this.totalPages = 1;
-        this.currentPage = 0;
-      } else {
-        this.accounts = data.content; // pageable
-        this.totalPages = data.totalPages;
-        this.currentPage = data.number;
-      }
-    });
+    this.loadAccounts();
+  }
+
+  loadAccounts(): void {
+    this.http.get<Account[]>(this.componentUrl, { withCredentials: true })
+      .subscribe({
+        next: data => this.accounts = data,
+        error: () => {
+          console.error('Failed to load accounts');
+          this.error = 'Could not load accounts';
+        }
+      });
+  }
+
+  createAccount(): void {
+    this.http.post<Account>(this.componentUrl, {}, { withCredentials: true })
+      .subscribe({
+        next: newAcc => {
+          this.accounts.push(newAcc);
+        },
+        error: () => {
+          console.error('Failed to create account');
+          this.error = 'Could not create account';
+        }
+      });
   }
 }
