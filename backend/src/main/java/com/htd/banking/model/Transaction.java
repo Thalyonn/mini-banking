@@ -21,11 +21,11 @@ public class Transaction {
     private Long transactionId;
 
     @ManyToOne
-    @JoinColumn(name = "sender_account_id")
+    @JoinColumn(name = "sender_account_id",nullable=true)
     private Account senderAccount;
 
     @ManyToOne
-    @JoinColumn(name = "receiver_account_id")
+    @JoinColumn(name = "receiver_account_id",nullable = true)
     private Account receiverAccount;
 
     @Column(nullable = false)

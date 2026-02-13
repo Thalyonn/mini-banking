@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 @Service
@@ -46,6 +48,8 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
                 transaction.setSenderAccount(accountSender);
                 transaction.setReceiverAccount(accountReceiver);
                 transaction.setAmount(amount);
+                transaction.setDescription(description);
+                transaction.setTimestamp(LocalDateTime.now());
                 transactionRepository.save(transaction);
                 return transaction;
 
@@ -54,17 +58,61 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
             }
 
         } else {
-            throw new NegativeAmountException("Amount cannot be a negative number");
+            throw new NegativeAmountException("Amount cannot be Greater than or Equal to zero");
         }
     }
 
+    public Transaction withdraw(String accountNumber, BigDecimal amount, String description){
+        //Account number is losing money
+        AccountService accountService =new AccountService(accountRepository,userRepository);
+        Account account = accountService.getAccountByNumber(accountNumber);
+        if (amount.compareTo(BigDecimal.ZERO) <=0)
+            throw new NegativeAmountException("Amount cannot be Greater than or Equal to zero");
+        BigDecimal balance = accountService.getBalance(accountNumber);
+        if(balance.compareTo(amount)<0){
+            throw new InsufficientBalanceException("Insufficient balance to withdraw");
+        }
+        accountService.updateBalance(accountNumber,balance.subtract(amount));
+        Transaction transaction = new Transaction();
+        transaction.setSenderAccount(account);
+        transaction.setReceiverAccount(null);
+        transaction.setAmount(amount);
+        transaction.setDescription(description);
+        transaction.setTimestamp(LocalDateTime.now());
+        transactionRepository.save(transaction);
+        return transaction;
 
+
+    }
+    public Transaction deposit(String accountNumber, BigDecimal amount, String description){
+        //accountNumber is gaining money
+        AccountService accountService =new AccountService(accountRepository,userRepository);
+        Account account = accountService.getAccountByNumber(accountNumber);
+        if (amount.compareTo(BigDecimal.ZERO) <=0)
+            throw new NegativeAmountException("Amount cannot be Greater than or Equal to zero");
+        BigDecimal balance = accountService.getBalance(accountNumber);
+
+        accountService.updateBalance(accountNumber,balance.add(amount));
+        Transaction transaction = new Transaction();
+        transaction.setSenderAccount(null);
+        transaction.setReceiverAccount(account);
+        transaction.setAmount(amount);
+        transaction.setDescription(description);
+        transaction.setTimestamp(LocalDateTime.now());
+        transactionRepository.save(transaction);
+
+        return transaction;
+    }
     @Override
     public List<Transaction> getTransactionsByAccount(String accountNumber){
-        return transactionRepository.findByAccountNumber(accountNumber);
+        List<Transaction> transactions = transactionRepository.findByAccountNumber(accountNumber);
+        transactions.sort(Comparator.comparing(Transaction::getTimestamp).reversed());
+
+        return transactions;
     }
     @Override
     public Page<Transaction> getTransactionsByAccount(String accountNumber, Pageable pageable){
+
         return transactionRepository.findByAccountNumber(accountNumber,pageable);
 
     }
