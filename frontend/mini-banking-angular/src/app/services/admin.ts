@@ -5,11 +5,11 @@ import { HttpClient } from '@angular/common/http';
 export class AdminService {
   private http = inject(HttpClient);
 
-  getAllAccounts() {
-    return this.http.get<any[]>('/api/admin/accounts', { withCredentials: true });
+  getRegularUsersPaged(page: number, size: number = 10) {
+    return this.http.get<any>(`/api/admin/users/regular/paged?page=${page}&size=${size}`, { withCredentials: true });
   }
 
-  getRegularUsers() {
-    return this.http.get<any[]>('/api/admin/users/regular', { withCredentials: true });
+  getAllAccountsPaged(page: number, size: number = 10) {
+    return this.http.get<any>(`/api/admin/accounts/paged?page=${page}&size=${size}`, { withCredentials: true });
   }
 }

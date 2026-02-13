@@ -12,41 +12,57 @@ import { AdminService } from '../services/admin';
 export class AdminDashboardComponent {
   private adminService = inject(AdminService);
   
-  //state signals
   view = signal<'users' | 'accounts'>('users');
+  loading = signal<boolean>(false);
+
+  // Pagination Signals (Spring uses 0-based indexing)
+  userPage = signal<number>(0);
+  userTotalPages = signal<number>(0);
+  
+  accountPage = signal<number>(0);
+  accountTotalPages = signal<number>(0);
+
   users = signal<any[]>([]);
   accounts = signal<any[]>([]);
-  loading = signal<boolean>(false);
 
   constructor() {
     afterNextRender(() => {
-      this.loadAllData();
+      this.loadUsers(0);
+      this.loadAccounts(0);
     });
   }
 
-  loadAllData() {
+  loadUsers(page: number) {
     this.loading.set(true);
-    
-    //fetch users
-    this.adminService.getRegularUsers().subscribe({
-      next: (data) => this.users.set(data),
-      error: (err) => console.error('Failed to load users', err)
-    });
-
-    //fetch accounts
-    this.adminService.getAllAccounts().subscribe({
-      next: (data) => {
-        this.accounts.set(data);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to load accounts', err);
+    this.adminService.getRegularUsersPaged(page).subscribe({
+      next: (res) => {
+        this.users.set(res.content); // Spring Page data is in 'content'
+        this.userTotalPages.set(res.totalPages);
+        this.userPage.set(res.number);
         this.loading.set(false);
       }
     });
   }
 
-  switchView(newView: 'users' | 'accounts') {
-    this.view.set(newView);
+  loadAccounts(page: number) {
+    this.loading.set(true);
+    this.adminService.getAllAccountsPaged(page).subscribe({
+      next: (res) => {
+        this.accounts.set(res.content);
+        this.accountTotalPages.set(res.totalPages);
+        this.accountPage.set(res.number);
+        this.loading.set(false);
+      }
+    });
+  }
+
+  changePage(delta: number) {
+    if (this.view() === 'users') {
+      const target = this.userPage() + delta;
+      if (target >= 0 && target < this.userTotalPages()) this.loadUsers(target);
+    } else {
+      const target = this.accountPage() + delta;
+      if (target >= 0 && target < this.accountTotalPages()) this.loadAccounts(target);
+    }
   }
 }
