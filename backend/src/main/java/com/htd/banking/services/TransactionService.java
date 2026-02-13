@@ -1,5 +1,6 @@
 package com.htd.banking.services;
 
+import com.htd.banking.exception.AccountNotFound;
 import com.htd.banking.exception.InsufficientBalanceException;
 import com.htd.banking.exception.NegativeAmountException;
 import com.htd.banking.exception.UnauthorizedAccessException;
@@ -38,7 +39,14 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         AccountService accountService =new AccountService(accountRepository,userRepository);
 
         Account accountSender = accountService.getAccountByNumber(senderAccount);
-        Account accountReceiver = accountService.getAccountByNumber(receiverAccount);
+
+        Account accountReceiver;
+        try {
+            accountReceiver = accountService.getAccountByNumber(receiverAccount);
+        } catch (AccountNotFound e) {
+            throw new AccountNotFound("Receiving Account Not Found");
+        }
+        
         if (!accountSender.getUser().getUsername().equals(userDetails.getUsername())) {
             throw new UnauthorizedAccessException("You do not own this account");
         }

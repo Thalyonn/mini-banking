@@ -28,8 +28,6 @@ export class LoginComponent implements OnInit {
   onSubmit() {
     this.authService.login(this.username, this.password).subscribe({
       next: () => {
-        this.authService.markSessionReady();
-        console.log(this.authService.isLoggedIn());
         this.router.navigate(['/accounts']);
       },
       error: () => this.router.navigate(['/login'], {

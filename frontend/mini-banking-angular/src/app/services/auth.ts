@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -9,6 +9,24 @@ export class AuthService {
   isAuthenticated = signal<boolean>(false);
 
   constructor(private http: HttpClient) {}
+
+//   To REMOVE: Previous AuthGuards used this
+
+//   private sessionReadySubject = new BehaviorSubject<boolean>(false);
+//   sessionReady$: Observable<boolean> = this.sessionReadySubject.asObservable();
+//
+//
+//   markSessionReady(): void {
+//     this.sessionReadySubject.next(true);
+//   }
+//
+//   markSessionNotReady(): void {
+//     this.sessionReadySubject.next(false);
+//   }
+//
+//   isLoggedIn(): boolean {
+//     return this.sessionReadySubject.value;
+//   }
 
   //uses .tap() to set the signal to true on success
   login(username: string, password: string): Observable<any> {

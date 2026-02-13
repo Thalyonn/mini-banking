@@ -124,3 +124,62 @@
 </div>
 }
 
+<!-- TRANSFER MODAL -->
+@if (showTransferModal()) {
+<div class="modal-backdrop">
+  <div class="modal">
+    <h3>Transfer Funds</h3>
+
+    <form (ngSubmit)="submitTransfer()" class="modal-form">
+
+      <div class="form-group">
+        <label>From Account</label>
+        <input type="text"
+               [value]="selectedSenderAccount()"
+               disabled />
+      </div>
+
+      <div class="form-group">
+        <label>To Account</label>
+        <input type="text"
+               [(ngModel)]="receiverAccount"
+               name="receiverAccount"
+               required />
+      </div>
+
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number"
+               [(ngModel)]="transferAmount"
+               name="transferAmount"
+               required
+               min="0.01"
+               step="0.01" />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text"
+               [(ngModel)]="transferDescription"
+               name="transferDescription" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit">Confirm</button>
+        <button type="button"
+                class="secondary-btn"
+                (click)="closeTransferModal()">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+
+    <div class="error" *ngIf="transferError()">
+      {{ transferError() }}
+    </div>
+  </div>
+</div>
+}
+
+

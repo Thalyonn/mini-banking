@@ -142,4 +142,52 @@ export class AccountListComponent {
         }
       });
   }
+
+  // -------------------------------------------------------------------------
+  // ------------------------------- TRANSFER --------------------------------
+  // -------------------------------------------------------------------------
+
+  showTransferModal = signal(false);
+  selectedSenderAccount = signal<string | null>(null);
+  transferError = signal<string | null>(null);
+
+  receiverAccount = '';
+  transferAmount!: number;
+  transferDescription = '';
+
+  openTransferModal(senderAccount: string) {
+    this.selectedSenderAccount.set(senderAccount);
+    this.receiverAccount = '';
+    this.transferAmount = 0;
+    this.transferDescription = '';
+    this.transferError.set(null);
+    this.showTransferModal.set(true);
+  }
+
+  closeTransferModal() {
+    this.showTransferModal.set(false);
+  }
+
+  submitTransfer() {
+    const sender = this.selectedSenderAccount();
+
+    if (!sender || !this.receiverAccount || !this.transferAmount) return;
+
+    const params = new HttpParams()
+      .set('sender', sender)
+      .set('receiver', this.receiverAccount)
+      .set('amount', this.transferAmount.toString())
+      .set('description', this.transferDescription || '');
+
+    this.http.post('/api/transactions/transfer', null, { params })
+      .subscribe({
+        next: () => {
+          this.closeTransferModal();
+          this.loadAccounts(); // refresh balances
+        },
+        error: () => {
+          this.transferError.set('Transfer failed. Check balance or account number.');
+        }
+      });
+  }
 }
