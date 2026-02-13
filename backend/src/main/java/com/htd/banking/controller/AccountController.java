@@ -30,10 +30,13 @@ public class AccountController {
     }
 
     @PostMapping
-    public ResponseEntity<AccountResponse> createAccount(@Valid @RequestBody AccountRequest request) {
-        User user = new User();
-        user.setUserId(request.getUserId());
-        Account account = accountService.createAccount(user);
+    public ResponseEntity<AccountResponse> createAccount(@AuthenticationPrincipal UserDetails userDetails) {
+        Optional<User> user = userService.getUserByUsername(userDetails.getUsername());
+        if(user.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        Account account = accountService.createAccount(user.get());
         return ResponseEntity.status(HttpStatus.CREATED).body(new AccountResponse(account));
     }
 
