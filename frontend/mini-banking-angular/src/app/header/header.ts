@@ -1,30 +1,29 @@
-import { Component } from '@angular/core';
-
-import { Router } from '@angular/router';
-
+import { Component, afterNextRender } from '@angular/core';
 import { AuthService } from '../services/auth';
+import { Router, RouterLink } from '@angular/router'; // Ensure RouterLink is here if standalone
 
 @Component({
   selector: 'app-header',
+  standalone: true, // Add this if you aren't using NgModules
+  imports: [RouterLink], // Add this if you aren't using NgModules
   templateUrl: './header.html',
-  styleUrls: ['./header.css']
+  styleUrl: './header.css',
 })
-
 export class HeaderComponent {
+  isLoggedIn;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private auth: AuthService, private router: Router) {
+    this.isLoggedIn = this.auth.isAuthenticated;
+
+    afterNextRender(() => {
+      this.auth.checkAuthStatus().subscribe();
+    });
+  }
 
   onLogout(): void {
-    this.authService.logout().subscribe({
-      next: () => {
-        this.authService.markSessionNotReady()
-        this.router.navigate(['/login']); // go back to login page
-      },
-      error: (err: unknown) => {
-        console.error('Logout failed', err);
-      }
+    this.auth.logout().subscribe({
+      next: () => this.router.navigate(['/login']),
+      error: (err) => console.error('Logout failed', err)
     });
   }
 }
-
-
