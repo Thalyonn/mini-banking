@@ -1,14 +1,20 @@
 package com.htd.banking.controller;
 
+import com.htd.banking.dto.TransactionDto;
+import com.htd.banking.model.Account;
 import com.htd.banking.model.Transaction;
+import com.htd.banking.model.User;
 import com.htd.banking.repository.AccountRepository;
 import com.htd.banking.repository.TransactionRepository;
 import com.htd.banking.repository.UserRepository;
+import com.htd.banking.services.AccountService;
 import com.htd.banking.services.TransactionService;
+import com.htd.banking.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -18,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/api/transactions")
@@ -29,11 +36,18 @@ public class TransactionController {
     @Autowired
     private UserRepository userRepository;
 
+
+    private final UserService userService;
+    public TransactionController(UserService userService) {
+        this.userService = userService;
+
+    }
     /**
+     *
      * Gets all transactions where the account number was either receiver or sender
      * */
     @GetMapping("acct/all/{accountNumber}")
-    public ResponseEntity<List<Transaction>> showAllAccountTransactions(@PathVariable("accountNumber")String accountNumber){
+    public ResponseEntity<List<TransactionDto>> showAllAccountTransactions(@PathVariable("accountNumber")String accountNumber){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
             return ResponseEntity.ok(transactionService.getTransactionsByAccount(accountNumber));
@@ -42,7 +56,7 @@ public class TransactionController {
         }
     }
     @GetMapping("/acct/{accountNumber}")
-    public ResponseEntity<Page<Transaction>> showAllAccountTransactionsPaged(@RequestParam(defaultValue = "0") int page,
+    public ResponseEntity<Page<TransactionDto>> showAllAccountTransactionsPaged(@RequestParam(defaultValue = "0") int page,
                                                                              @RequestParam(defaultValue = "5") int size, @PathVariable("accountNumber")String accountNumber){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         Pageable pageable = PageRequest.of(page, size);
@@ -53,11 +67,20 @@ public class TransactionController {
             return ResponseEntity.badRequest().build();
         }
     }
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Transaction>> showAllUserTransactions(@PathVariable("userId") Long userId){
+    @GetMapping("/user")
+    public ResponseEntity<List<TransactionDto>> showAllUserTransactions(@AuthenticationPrincipal UserDetails userDetails){
+        AccountService accountService =new AccountService(accountRepository,userRepository);
+        if (userDetails == null) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+
+        Optional<User> user = userService.getUserByUsername(userDetails.getUsername());
+        if (user.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
-            return ResponseEntity.ok(transactionService.getAllTransactionByUser(userId));
+            return ResponseEntity.ok(transactionService.getAllTransactionByUser(user.get().getUserId()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }

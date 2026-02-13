@@ -6,6 +6,7 @@ import com.htd.banking.exception.UnauthorizedAccessException;
 import com.htd.banking.model.Account;
 import com.htd.banking.model.Transaction;
 import com.htd.banking.model.User;
+import com.htd.banking.dto.TransactionDto;
 import com.htd.banking.repository.AccountRepository;
 import com.htd.banking.repository.TransactionRepository;
 import com.htd.banking.repository.UserRepository;
@@ -21,6 +22,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
 @Service
 public class TransactionService implements com.htd.banking.interfaces.TransactionService {
     private final AccountRepository accountRepository;
@@ -116,19 +119,25 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         return transaction;
     }
     @Override
-    public List<Transaction> getTransactionsByAccount(String accountNumber){
+    public List<TransactionDto> getTransactionsByAccount(String accountNumber){
         List<Transaction> transactions = transactionRepository.findByAccountNumber(accountNumber);
         transactions.sort(Comparator.comparing(Transaction::getTimestamp).reversed());
 
-        return transactions;
+        return transactions.stream()
+                .map(TransactionDto::new
+                ).collect(Collectors.toList());
     }
     @Override
-    public Page<Transaction> getTransactionsByAccount(String accountNumber, Pageable pageable){
+    public Page<TransactionDto> getTransactionsByAccount(String accountNumber, Pageable pageable){
 
-        return transactionRepository.findByAccountNumber(accountNumber,pageable);
+        Page<Transaction> transactions = transactionRepository.findByAccountNumber(accountNumber,pageable);
+        Page<TransactionDto> transactionDtosPage = transactions.map(transaction -> {
+            TransactionDto dto = new TransactionDto(transaction);
+            return dto;
+        });
+        return transactionDtosPage;
 
     }
-
 
     @Override
     public List<Transaction> getAllTransactions(){
@@ -139,15 +148,10 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         return transactionRepository.findAll(pageable);
     }
     @Override
-    public List<Transaction> getAllTransactionByUser(Long userId){
-        AccountService accountService =new AccountService(accountRepository,userRepository);
-        List <Account> userAccounts= accountService.getAccountsByUser(userId);
-        List <Transaction> userTransaction = new ArrayList<>();
-        for(Account account:userAccounts){
-            userTransaction.addAll(getTransactionsByAccount(account.getAccountNumber()));
-        }
-        userTransaction.sort(Comparator.comparing(Transaction::getTimestamp).reversed());
-
-        return userTransaction;
+    public List<TransactionDto> getAllTransactionByUser(Long userId){
+        List <Transaction> transactions = transactionRepository.findAllByUserId(userId);
+        return transactions.stream()
+                .map(TransactionDto::new
+                ).collect(Collectors.toList());
     }
 }

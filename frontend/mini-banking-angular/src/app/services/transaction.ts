@@ -16,7 +16,10 @@ export interface Transaction {
 export class TransactionService {
     private baseUrl = '/api/transactions'; // relative path to Spring Boot
     constructor(private http: HttpClient) {}
-    
-    transactionByUser(id: number){
-    return this.http.get<Transaction[]>(this.baseUrl, { withCredentials: true });    }
+
+    transactionByUser(){
+      return this.http.get<Transaction[]>(`${this.baseUrl}/user`, { withCredentials: true });    }
+
+      transactionByAcct(accountNumber: number){
+            return this.http.get<Transaction[]>(`${this.baseUrl}/acct/${accountNumber}`, { withCredentials: true });    }
  }

@@ -9,7 +9,7 @@ export const routes: Routes = [
   { path: 'signin', component: LoginComponent },
   { path: 'accounts', component: AccountListComponent },
   { path: 'register', component: Register },
-  { path: 'history', component: TransactionComponent },
+  { path: 'transaction-history', component: TransactionComponent },
   { path: '', component: LandingPage, pathMatch: 'full' },
   { path: '**', redirectTo: '' }
 ];

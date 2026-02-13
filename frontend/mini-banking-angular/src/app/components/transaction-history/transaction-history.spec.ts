@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TransactionForm } from './transaction-history';
+import { TransactionHistory } from './transaction-history';
 
 describe('TransactionHistory', () => {
   let component: TransactionForm;
