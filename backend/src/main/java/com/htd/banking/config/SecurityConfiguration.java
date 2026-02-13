@@ -1,5 +1,6 @@
 package com.htd.banking.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -13,6 +14,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+
+import java.util.Objects;
 
 /**
  * The type Security configuration.
@@ -34,18 +37,38 @@ public class SecurityConfiguration {
                 .csrf(csrf -> csrf.disable()) //only disabled for dev purposes
                 .cors(cors -> {})
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers( "/css/**", "/js/**").permitAll()
-
-                        .anyRequest().authenticated()
-                ).formLogin(
-                    form -> form.loginPage("/login")
-                            .loginPage("/login.html") //serve the login.html
-                            .loginProcessingUrl("/login") //letting spring handle the POST /login
-                            .defaultSuccessUrl("/index.html", true)
-                            .permitAll()
-
+                        .requestMatchers("/api/users/register").permitAll()
+                        .requestMatchers("/api/users/registerAdmin").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll()
+                ).formLogin(form -> form
+                            .loginProcessingUrl("/login")
+                            .successHandler((request,
+                                             response,
+                                             authentication) ->
+                                    response.setStatus(HttpServletResponse.SC_OK)
+                            )
+                            .failureHandler((request,
+                                             response,
+                                             exception) ->
+                                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)
+                            )
                 )
-                .logout(LogoutConfigurer::permitAll);
+                .exceptionHandling(ex ->
+                            ex.authenticationEntryPoint((request,
+                                                         response,
+                                                         authException) ->
+                                            response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
+                                    )
+                        )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessHandler(((request,
+                                                response,
+                                                authentication) ->
+                                    response.setStatus(HttpServletResponse.SC_OK)
+                                ))
+                );
         return http.build();
     }
 

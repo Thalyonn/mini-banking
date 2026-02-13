@@ -1,0 +1,21 @@
+<h2>Login</h2>
+<form class="login-form" (ngSubmit)="onSubmit()">
+  <label>
+    Username:
+    <input type="text" [(ngModel)]="username" name="username" required>
+  </label>
+  <br>
+  <label>
+    Password:
+    <input type="password" [(ngModel)]="password" name="password" required>
+  </label>
+  <br>
+  @if (message) {
+    <div class="alert warning">
+      {{ message }}
+    </div>
+  }
+  <button type="submit">Login</button>
+</form>
+
+<button class="register-btn" (click)="goToRegister()">Go to Register</button>
