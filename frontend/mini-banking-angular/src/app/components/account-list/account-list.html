@@ -1,1 +1,17 @@
-<p>account-list works!</p>
+<h2>My Accounts</h2>
+
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<ul>
+  @for (acc of accounts; track acc.accountNumber) {
+    <li>
+      <span>Account: {{ acc.accountNumber }}</span>
+      <span>Balance: {{ acc.balance }}</span>
+    </li>
+  }
+</ul>
+
+<div class="actions">
+  <button (click)="createAccount()">Create New Account</button>
+  <button (click)="loadAccounts()">Refresh Accounts</button>
+</div>
