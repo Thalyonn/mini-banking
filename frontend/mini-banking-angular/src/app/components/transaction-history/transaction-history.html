@@ -1,19 +1,25 @@
 <div *ngIf="error" class="error">{{ error }}</div>
 <h1>{{ headerText }}</h1>
-<div class="filter-container">
-  <form (submit)="getByAccount($event)"> <input
-    type="text"
-    name="accountSearch"
-    placeholder="Input Account"
-    [formControl]="accountControl">
-    <button class="btn btn-outline-success primary" type="submit">
-      Search
-    </button>
-  </form>
-</div>
 
+<div class ="small-container">
+  <div class="filter-container">
+    <form [formGroup]="accountForm" (ngSubmit)="onSubmitDrop()">
+      <select id="accountSelect" formControlName="selectedAccount">
+      <option value="" disabled>-- Select an Account --</option>
+        @for (account of accounts; track account.accountNumber) {
+        <option [value]="account.accountNumber">
+          {{ account.accountNumber }}
+        </option>
+        }
+      </select>
+      <button class="filter" type="submit" style ="border:1px solid; padding:2px">
+      Search
+      </button>
+    </form>
+  </div>
+</div>
 <div class="table-container">
-  <table class="table-container">
+  <table>
     <thead>
     <tr>
       <th>ID</th>
@@ -22,7 +28,6 @@
       <th>Amount</th>
       <th>Timestamp</th>
       <th>Description</th>
-
     </tr>
 
     </thead>
@@ -43,7 +48,7 @@
   <button
     (click)="goToPage(currentPage - 1)"
     [disabled]="currentPage === 0">
-    Prev
+    Prev |
   </button>
 
   <span> Page {{ currentPage + 1 }} of {{ totalPages }} </span>
@@ -51,6 +56,6 @@
   <button
     (click)="goToPage(currentPage + 1)"
     [disabled]="currentPage >= totalPages - 1">
-    Next
+    | Next
   </button>
 </div>

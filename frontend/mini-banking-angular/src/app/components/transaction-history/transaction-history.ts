@@ -1,5 +1,5 @@
 import { Component, OnInit, NgModule } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { FormControl,FormGroup } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef } from '@angular/core';
@@ -12,11 +12,13 @@ export interface Transaction {
   timestamp: string;
   description: string
 }
+export interface Account{
+  accountNumber:string;
+  }
 
 @Component({
   selector: 'transaction-history',
   imports: [CommonModule, ReactiveFormsModule],
-  standalone: true, // If this is true...
   templateUrl: './transaction-history.html',
   styleUrls: ['./transaction-history.css']
 
@@ -26,6 +28,7 @@ export class TransactionComponent implements OnInit {
   private componentUrl = '/api/transactions';
   headerText: string = 'Transaction History for all Accounts!';
   transactions: Transaction[] = [];
+  accounts: Account[] = [] //only need account number
   currentPage: number = 0;
   totalPages: number = 0;
   pageSize: number = 5;
@@ -42,11 +45,26 @@ export class TransactionComponent implements OnInit {
       console.log('Updated Transactions:', this.transactions);
     }
     constructor(private http: HttpClient,private cdr: ChangeDetectorRef) {}
-
+    accountForm = new FormGroup({
+      selectedAccount: new FormControl('') // Initialize the control
+    });
     ngOnInit(): void {
-      this.loadTransactions();
-     }
 
+      this.loadTransactions();
+      this.loadAccountsChoices();
+     }
+    loadAccountsChoices():void{
+      this.http.get<Account[]>(`/api/accounts`, {withCredentials: true })
+      .subscribe({
+        next: data => {this.accounts = data,this.cdr.detectChanges();},
+        error: () => {
+          console.error('Failed to load Accounts');
+          this.error = 'Could not load Accounts';
+          this.cdr.markForCheck();
+
+        }
+      });
+    }
     loadTransactions(page: number = 0): void {
       const params = { page: page.toString(), size: this.pageSize.toString() };
       this.http.get<Transaction[]>(`${this.componentUrl}/user`, {params, withCredentials: true })
@@ -55,26 +73,26 @@ export class TransactionComponent implements OnInit {
            error: () => {
              console.error('Failed to load transactions');
              this.error = 'Could not load transactions';
+             this.cdr.markForCheck();
            }
          });
       }
-    accountControl = new FormControl('');
-
-    getByAccount(event?: Event): void {
+    onSubmitDrop(event?: Event): void {
       if (event) {
-          event.preventDefault(); // Stop the page from refreshing
+        event.preventDefault(); // Stop the page from refreshing
       }
-      const accountNumber = this.accountControl.value;
+      const accountNumber = this.accountForm.value.selectedAccount;
       if (!accountNumber) return;
-      this.http.get<Transaction[]>(`${this.componentUrl}/acct/${accountNumber}`, { withCredentials: true })
-        .subscribe({
-          next: data =>this.handleData(data,true),
-          error: () => {
-            console.error('Failed to load transactions');
-            this.error = 'Could not load transactions';
-          }
-        });
-      }
+        this.http.get<Transaction[]>(`${this.componentUrl}/acct/${accountNumber}`, { withCredentials: true })
+          .subscribe({
+            next: data =>this.handleData(data,true),
+            error: () => {
+              console.error('Failed to load transactions');
+              this.error = 'Could not load transactions';
+              this.cdr.markForCheck();
+            }
+          });
+        }
     goToPage(page: number): void {
         if (page >= 0 && page < this.totalPages) {
           this.loadTransactions(page);

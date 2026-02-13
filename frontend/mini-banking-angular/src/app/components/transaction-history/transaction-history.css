@@ -1,6 +1,9 @@
 table{
-  width:75%;
+  width: 100%;
   text-align:center;
+  border-collapse: collapse;
+  border-spacing: 3px;
+
 }
 h1{
   font-size:20px;
@@ -9,18 +12,33 @@ h1{
   margin : 5px;
 
 }
+.small-container{
+    text-align:center;
+
+}
 .table-container {
   justify-content: center;
-  align-items: center;
-  height: 100%;
+  text-align:center;
   width: 100%;
- }
+  min-height: 300px;
+  position: relative;
+}
 .pagination-controls{
-  margin-top: 30vh;
-  padding: 20px;
-  width: 100%;
+   position: fixed;
+   left: 20px;
+   bottom: 20px;
+   width: 100%;
+   margin-left: 5px;
  }
 button:hover{
     cursor: pointer;
 
+}
+
+select{
+  margin:5px;
+  width:40%;
+  border:1px;
+  border-style:solid;
+  padding:3px;
 }
