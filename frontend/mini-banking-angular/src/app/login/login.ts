@@ -21,6 +21,10 @@ export class LoginComponent implements OnInit {
     this.message = history.state?.['message'] ?? null;
   }
 
+  goToRegister() {
+    this.router.navigate(['/register']);
+  }
+
   onSubmit() {
     this.authService.login(this.username, this.password).subscribe({
       next: () => this.router.navigate(['/accounts']),

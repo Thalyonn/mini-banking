@@ -54,3 +54,21 @@
   margin-top: 10px;
   font-size: 14px;
 }
+
+.register-btn {
+  display: block;
+  width: 100%;
+  background-color: #4caf50;
+  border: none;
+  padding: 10px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.register-btn:hover {
+  background-color: #388e3c;
+}

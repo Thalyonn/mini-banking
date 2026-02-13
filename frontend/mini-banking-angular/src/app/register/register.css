@@ -1,0 +1,70 @@
+.register-form {
+  max-width: 350px;
+  margin: 50px auto;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.register-form label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 500;
+  color: #333;
+}
+
+.register-form input[type="text"],
+.register-form input[type="password"] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+.register-form button[type="submit"] {
+  width: 100%;
+  background-color: #1976d2;
+  border: none;
+  padding: 10px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-top: 15px;
+}
+
+.register-form button[type="submit"]:hover {
+  background-color: #1565c0;
+}
+
+.alert.warning {
+  background-color: #fff3cd;
+  color: #856404;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #ffeeba;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.login-btn {
+  display: block;
+  width: 100%;
+  background-color: #4caf50;
+  border: none;
+  padding: 10px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.login-btn:hover {
+  background-color: #388e3c;
+}
