@@ -12,14 +12,6 @@ import { HeaderComponent } from './header/header';
   standalone: true,
   imports: [CommonModule, RouterOutlet, HeaderComponent]
 })
-export class App implements OnInit {
-  accounts: Account[] = [];
+export class App {
 
-  constructor(private accountService: AccountService) {}
-
-  ngOnInit() {
-//     this.accountService.getAccounts().subscribe(data => {
-//       this.accounts = data;
-//     });
-  }
 }

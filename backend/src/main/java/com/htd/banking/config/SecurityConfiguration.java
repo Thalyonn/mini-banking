@@ -38,7 +38,7 @@ public class SecurityConfiguration {
                 .cors(cors -> {})
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/users/register").permitAll()
-                        .requestMatchers("/api/users/registerAdmin").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/api/admin/**", "/api/users/registerAdmin").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll()
                 ).formLogin(form -> form
