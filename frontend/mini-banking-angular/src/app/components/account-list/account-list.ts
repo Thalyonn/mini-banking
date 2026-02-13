@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { filter, take } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { AuthService } from '../../services/auth';
 
 export interface Account {
   accountNumber: string;
@@ -16,7 +19,7 @@ export class AccountListComponent implements OnInit {
   accounts: Account[] = [];
   error = '';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private authService: AuthService) {}
 
   ngOnInit(): void {
     this.loadAccounts();
@@ -38,6 +41,7 @@ export class AccountListComponent implements OnInit {
       .subscribe({
         next: newAcc => {
           this.accounts.push(newAcc);
+          this.loadAccounts();
         },
         error: () => {
           console.error('Failed to create account');

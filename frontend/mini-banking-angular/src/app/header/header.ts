@@ -12,11 +12,12 @@ import { AuthService } from '../services/auth';
 
 export class HeaderComponent {
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
   onLogout(): void {
-    this.auth.logout().subscribe({
+    this.authService.logout().subscribe({
       next: () => {
+        this.authService.markSessionNotReady()
         this.router.navigate(['/login']); // go back to login page
       },
       error: (err: unknown) => {
