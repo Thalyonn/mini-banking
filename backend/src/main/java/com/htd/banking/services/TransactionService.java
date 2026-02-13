@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -82,7 +83,6 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         transactionRepository.save(transaction);
         return transaction;
 
-
     }
     public Transaction deposit(String accountNumber, BigDecimal amount, String description){
         //accountNumber is gaining money
@@ -116,6 +116,20 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         return transactionRepository.findByAccountNumber(accountNumber,pageable);
 
     }
+
+    @Override
+    public List<Transaction> getAllTransactionByUser(Long userId){
+        AccountService accountService =new AccountService(accountRepository,userRepository);
+        List <Account> userAccounts= accountService.getAccountsByUser(userId);
+        List <Transaction> userTransaction = new ArrayList<>();
+        for(Account account:userAccounts){
+            userTransaction.addAll(getTransactionsByAccount(account.getAccountNumber()));
+        }
+        userTransaction.sort(Comparator.comparing(Transaction::getTimestamp).reversed());
+
+        return userTransaction;
+    }
+
     @Override
     public List<Transaction> getAllTransactions(){
         return transactionRepository.findAll();

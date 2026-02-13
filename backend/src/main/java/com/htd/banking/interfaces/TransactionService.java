@@ -12,6 +12,7 @@ public interface TransactionService {
     List<Transaction> getTransactionsByAccount(String accountNumber);
     Page<Transaction> getTransactionsByAccount(String accountNumber, Pageable pageable);
     List<Transaction> getAllTransactions(); // for admin || list or return page??? maybe both if you two want
-    Page<Transaction> getAllTransactions(Pageable pageable); //for admins
+    Page<Transaction> getAllTransactions(Pageable pageable);
+    List<Transaction> getAllTransactionByUser(Long userId);
 
 }
