@@ -1,9 +1,9 @@
 <h2>My Accounts</h2>
 
-<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="error()" class="error">{{ error() }}</div>
 
 <ul>
-  @for (acc of accounts; track acc.accountNumber) {
+  @for (acc of accounts(); track acc.accountNumber) {
     <li>
       <span>Account: {{ acc.accountNumber }}</span>
       <span>Balance: {{ acc.balance }}</span>
