@@ -3,5 +3,24 @@ table{
   text-align:center;
 }
 h1{
-  font-size=20px;
+  font-size:20px;
+}
+.filter-container {
+  margin : 5px;
+
+}
+.table-container {
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+ }
+.pagination-controls{
+  margin-top: 30vh;
+  padding: 20px;
+  width: 100%;
+ }
+button:hover{
+    cursor: pointer;
+
 }

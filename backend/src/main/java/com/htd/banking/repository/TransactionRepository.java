@@ -27,4 +27,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             "OR t.receiverAccount.user.id = :userId " +
             "ORDER BY t.timestamp DESC")
     List<Transaction> findAllByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT DISTINCT t FROM Transaction t " +
+            "WHERE t.senderAccount.user.id = :userId " +
+            "OR t.receiverAccount.user.id = :userId " +
+            "ORDER BY t.timestamp DESC")
+    Page<Transaction> findAllByUserId(@Param("userId") Long userId,Pageable pageable);
 }

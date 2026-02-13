@@ -24,47 +24,61 @@ export interface Transaction {
 
 export class TransactionComponent implements OnInit {
   private componentUrl = '/api/transactions';
+  headerText: string = 'Transaction History for all Accounts!';
   transactions: Transaction[] = [];
+  currentPage: number = 0;
+  totalPages: number = 0;
+  pageSize: number = 5;
   error='';
-  searchAccountNumber: string = '';
+  private searchAccountNumber: string = '';
 
-  private handleData(data: any) {
-      this.transactions = data.content || data;
+  private handleData(data: any,filtered=false) {
+      this.transactions = data.content;
+      this.totalPages = data.totalPages;
+      this.currentPage = data.number;
+      if (filtered)
+        this.headerText = "Your Account Transaction History"
       this.cdr.detectChanges();
       console.log('Updated Transactions:', this.transactions);
     }
     constructor(private http: HttpClient,private cdr: ChangeDetectorRef) {}
 
-     ngOnInit(): void {
-        this.loadTransactions();
-      }
+    ngOnInit(): void {
+      this.loadTransactions();
+     }
 
-    loadTransactions(): void {
-        this.http.get<Transaction[]>(`${this.componentUrl}/user`, { withCredentials: true })
-          .subscribe({
-            next: data => this.handleData(data),
-            error: () => {
-              console.error('Failed to load transactions');
-              this.error = 'Could not load transactions';
-            }
-          });
+    loadTransactions(page: number = 0): void {
+      const params = { page: page.toString(), size: this.pageSize.toString() };
+      this.http.get<Transaction[]>(`${this.componentUrl}/user`, {params, withCredentials: true })
+         .subscribe({
+           next: data => this.handleData(data),
+           error: () => {
+             console.error('Failed to load transactions');
+             this.error = 'Could not load transactions';
+           }
+         });
       }
     accountControl = new FormControl('');
 
     getByAccount(event?: Event): void {
       if (event) {
           event.preventDefault(); // Stop the page from refreshing
-        }
-      console.log("getByAccount")
+      }
       const accountNumber = this.accountControl.value;
       if (!accountNumber) return;
-          this.http.get<Transaction[]>(`${this.componentUrl}/acct/${accountNumber}`, { withCredentials: true })
-          .subscribe({
-            next: data =>this.handleData(data),
-            error: () => {
-              console.error('Failed to load transactions');
-              this.error = 'Could not load transactions';
-            }
-          });
+      this.http.get<Transaction[]>(`${this.componentUrl}/acct/${accountNumber}`, { withCredentials: true })
+        .subscribe({
+          next: data =>this.handleData(data,true),
+          error: () => {
+            console.error('Failed to load transactions');
+            this.error = 'Could not load transactions';
+          }
+        });
       }
-}
+    goToPage(page: number): void {
+        if (page >= 0 && page < this.totalPages) {
+          this.loadTransactions(page);
+        }
+      }
+    }
+

@@ -68,7 +68,9 @@ public class TransactionController {
         }
     }
     @GetMapping("/user")
-    public ResponseEntity<List<TransactionDto>> showAllUserTransactions(@AuthenticationPrincipal UserDetails userDetails){
+    public ResponseEntity<Page<TransactionDto>> showAllUserTransactions(@RequestParam(defaultValue = "0") int page,
+                                                                        @RequestParam(defaultValue = "5") int size, @AuthenticationPrincipal UserDetails userDetails){
+        Pageable pageable = PageRequest.of(page, size);
         AccountService accountService =new AccountService(accountRepository,userRepository);
         if (userDetails == null) {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
@@ -80,7 +82,7 @@ public class TransactionController {
         }
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
-            return ResponseEntity.ok(transactionService.getAllTransactionByUser(user.get().getUserId()));
+            return ResponseEntity.ok(transactionService.getAllTransactionByUser(user.get().getUserId(),pageable));
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }

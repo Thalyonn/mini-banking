@@ -154,4 +154,12 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
                 .map(TransactionDto::new
                 ).collect(Collectors.toList());
     }
+    public Page<TransactionDto> getAllTransactionByUser(Long userId, Pageable pageable){
+        Page <Transaction> transactions = transactionRepository.findAllByUserId(userId,pageable);
+        Page<TransactionDto> transactionDtosPage = transactions.map(transaction -> {
+            TransactionDto dto = new TransactionDto(transaction);
+            return dto;
+        });
+        return transactionDtosPage;
+    }
 }
