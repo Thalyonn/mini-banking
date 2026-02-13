@@ -28,7 +28,6 @@ public class AdminAccountController {
 
     private final AccountService accountService;
 
-    @Autowired
     public AdminAccountController(AccountService accountService) {
         this.accountService = accountService;
     }
