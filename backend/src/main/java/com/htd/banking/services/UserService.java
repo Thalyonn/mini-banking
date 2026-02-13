@@ -2,11 +2,14 @@ package com.htd.banking.services;
 
 import com.htd.banking.model.User;
 import com.htd.banking.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -51,4 +54,20 @@ public class UserService {
     public Optional<User> getUserByUsername(String username) {
         return userRepository.findByUsername(username);
     }
+
+    @Transactional(readOnly = true)
+    public List<User> getAllRegularUsers() {
+        return userRepository.findByRole("USER");
+    }
+
+    @Transactional(readOnly = true)
+    public Page<User> getAllRegularUsers(Pageable pageable) {
+        return userRepository.findByRole("USER", pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<User> getUserById(Long userId) {
+        return userRepository.findById(userId);
+    }
+
 }
