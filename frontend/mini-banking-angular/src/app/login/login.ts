@@ -28,11 +28,23 @@ export class LoginComponent implements OnInit {
   onSubmit() {
     this.authService.login(this.username, this.password).subscribe({
       next: () => {
-        this.router.navigate(['/accounts']);
+        this.authService.checkAuthStatus().subscribe({
+          next: () => {
+            const role = this.authService.userRole();
+
+            if (role === 'ROLE_ADMIN') {
+              this.router.navigate(['/admin']);
+            } else {
+              this.router.navigate(['/accounts']);
+            }
+          },
+          error: () => this.router.navigate(['/login'], { state: { message: 'Session Error' } })
+        });
       },
-      error: () => this.router.navigate(['/login'], {
-          state: { message: 'Invalid Credentials' }
-        })
+      error: () => {
+        this.router.navigate(['/login'], { state: { message: 'Invalid Credentials' } });
+      }
     });
   }
+
 }
