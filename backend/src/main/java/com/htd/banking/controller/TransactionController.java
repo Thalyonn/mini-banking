@@ -11,6 +11,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -68,20 +70,21 @@ public class TransactionController {
      * */
     @PostMapping("/transfer")
     public ResponseEntity<Transaction> transferFunds(@RequestParam("sender") String senderAccount, @RequestParam("receiver") String receiverAccount,
-                                                     @RequestParam("amount")BigDecimal amount, @RequestParam(name="description",required = false) String description){
+                                                     @RequestParam("amount")BigDecimal amount, @RequestParam(name="description",required = false) String description,
+                                                     @AuthenticationPrincipal UserDetails userDetails){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
-            return ResponseEntity.ok(transactionService.transferFunds(senderAccount,receiverAccount,amount,description));
+            return ResponseEntity.ok(transactionService.transferFunds(senderAccount,receiverAccount,amount,description,userDetails));
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
     }
     @PostMapping("/deposit")
-    public ResponseEntity<Transaction> depositFunds(@RequestParam("account") String account,
-                                                     @RequestParam("amount")BigDecimal amount, @RequestParam(name="description",required = false) String description){
+    public ResponseEntity<Transaction> depositFunds(@RequestParam("account") String account, @RequestParam("amount")BigDecimal amount,
+                                                    @RequestParam(name="description",required = false) String description, @AuthenticationPrincipal UserDetails userDetails){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
-            return ResponseEntity.ok(transactionService.deposit(account,amount,description));
+            return ResponseEntity.ok(transactionService.deposit(account,amount,description,userDetails));
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
@@ -90,11 +93,11 @@ public class TransactionController {
      * Endpoint for withdrawing from an account
      * */
     @PostMapping("/withdraw")
-    public ResponseEntity<Transaction> withdrawFunds(@RequestParam("account") String account,
-                                                    @RequestParam("amount")BigDecimal amount, @RequestParam(name="description",required = false) String description){
+    public ResponseEntity<Transaction> withdrawFunds(@RequestParam("account") String account, @RequestParam("amount")BigDecimal amount,
+                                                     @RequestParam(name="description",required = false) String description, @AuthenticationPrincipal UserDetails userDetails){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
-            return ResponseEntity.ok(transactionService.withdraw(account,amount,description));
+            return ResponseEntity.ok(transactionService.withdraw(account,amount,description,userDetails));
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
