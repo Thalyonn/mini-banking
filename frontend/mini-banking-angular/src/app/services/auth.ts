@@ -7,6 +7,8 @@ export class AuthService {
   private loginUrl = '/login';
   
   isAuthenticated = signal<boolean>(false);
+  userRole = signal<string | null>(null); 
+
 
   constructor(private http: HttpClient) {}
 
@@ -25,14 +27,14 @@ export class AuthService {
   }
 
   //checks Spring /api/users/me endpoint
-  checkAuthStatus(): Observable<any> {
-    return this.http.get<{authenticated: string}>('/api/users/me', { withCredentials: true })
-      .pipe(
-        tap(res => {
-          // If Spring app says "true", set signal to true
-          this.isAuthenticated.set(res.authenticated === 'true');
-        })
-      );
+  checkAuthStatus() {
+    return this.http.get<any>('/api/users/me', { withCredentials: true }).pipe(
+      tap(res => {
+        const isAuth = res.authenticated === 'true';
+        this.isAuthenticated.set(isAuth);
+        this.userRole.set(isAuth ? res.role : null);
+      })
+    );
   }
 
   //sets signal to false on success
@@ -44,4 +46,5 @@ export class AuthService {
       tap(() => this.isAuthenticated.set(false))
     );
   }
+  
 }
