@@ -5,7 +5,7 @@ import { Register } from './register/register';
 import { LandingPage } from './landing-page/landing-page'
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
+  { path: 'signin', component: LoginComponent },
   { path: 'accounts', component: AccountListComponent },
   { path: 'register', component: Register },
   { path: '', component: LandingPage, pathMatch: 'full' },

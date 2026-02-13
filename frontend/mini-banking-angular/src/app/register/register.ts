@@ -18,7 +18,7 @@ export class Register {
     constructor(private http: HttpClient, private router: Router) {}
 
     goToLogin() {
-      this.router.navigate(['/login']);
+      this.router.navigate(['/signin']);
     }
 
     onSubmit() {
@@ -29,7 +29,7 @@ export class Register {
           this.message = 'Registration successful!';
           this.username = '';
           this.password = '';
-          this.router.navigate(['/login']);
+          this.router.navigate(['/signin']);
         },
         error: (err) => {
           if (err.error && err.error.message) {
