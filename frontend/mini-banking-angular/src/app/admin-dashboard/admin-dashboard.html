@@ -1,0 +1,73 @@
+<div class="admin-container">
+  <header class="admin-header">
+    <h1>Admin Control Panel</h1>
+    <p>Managing system users and accounts.</p>
+  </header>
+
+  <div class="tab-container">
+    <button [class.active]="view() === 'users'" (click)="view.set('users')">Manage Users</button>
+    <button [class.active]="view() === 'accounts'" (click)="view.set('accounts')">All Accounts</button>
+  </div>
+
+  @if (loading()) {
+    <div class="loader">Loading administrative data...</div>
+  } @else {
+    
+    @if (view() === 'users') {
+      <section class="admin-section">
+        <h2>Regular Users</h2>
+        <table class="admin-table">
+          <thead>
+            <tr>
+                <th>User ID</th>
+                <th>Username</th>
+                <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.userId) {
+              <tr>
+                <td>{{ user.userId }}</td>
+                <td>{{ user.username }}</td>
+                <td><span class="role-badge">{{ user.role }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        
+        <!-- Pagination Footer -->
+        <div class="pagination">
+          <button [disabled]="userPage() === 0" (click)="changePage(-1)">Previous</button>
+          <span>Page {{ userPage() + 1 }} of {{ userTotalPages() }}</span>
+          <button [disabled]="userPage() >= userTotalPages() - 1" (click)="changePage(1)">Next</button>
+        </div>
+      </section>
+    }
+
+    @if (view() === 'accounts') {
+      <section class="admin-section">
+        <h2>Global Account Records</h2>
+        <div class="account-grid">
+          @for (acc of accounts(); track acc.accountNumber) {
+            <div class="account-card">
+                <div class="acc-info">
+                    <strong>{{ acc.accountNumber }}</strong>
+                    <span>User ID: {{ acc.userId }}</span>
+                </div>
+                <div class="acc-balance">
+                    {{ acc.balance | currency }}
+                </div>
+            </div>
+          }
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="pagination">
+            <button [disabled]="accountPage() === 0" (click)="changePage(-1)">Previous</button>
+            <span>Page {{ accountPage() + 1 }} of {{ accountTotalPages() }}</span>
+            <button [disabled]="accountPage() >= accountTotalPages() - 1" (click)="changePage(1)">Next</button>
+        </div>
+      </section>
+    }
+  }
+</div>

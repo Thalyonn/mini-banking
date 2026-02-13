@@ -1,28 +1,20 @@
-import { Injectable, inject } from '@angular/core';
+import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 
-export const authInterceptor:
-HttpInterceptorFn = (req, next) => {
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
 
   return next(req).pipe(
-      catchError((error: HttpErrorResponse) => {
-        if (error.status === 401) {
-          console.log('401 detected, redirecting');
-          router.navigate(['/signin'], {
-              state: { message: 'Session Expired. Please log in again.' }
-            });
-        }
+    catchError((error: HttpErrorResponse) => {
+      //don't redirect on the auth check itself
+      if (req.url.includes('/api/users/me')) return throwError(() => error);
 
-        if (error.status === 403) {
-          console.log('403 detected, redirecting');
-          router.navigate(['/login'], {
-              state: { message: 'Unauthorized Access. Requires higher privileges.' }
-            });
-        }
-        return throwError(() => error);
-      })
-    );
+      if (error.status === 401) router.navigate(['/signin']);
+      if (error.status === 403) router.navigate(['/signin']);
+      
+      return throwError(() => error);
+    })
+  );
 };

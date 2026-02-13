@@ -1,31 +1,50 @@
+/* The main bar */
 .navbar {
   display: flex;
-  justify-content: space-between;
+  justify-content: space-between; /* Pushes left and right content apart */
   align-items: center;
-  background-color: #1976d2;
-  padding: 10px 20px;
+  padding: 1rem 2rem;
+  background-color: #2c3e50; /* Sleek dark blue */
   color: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
-.nav-link {
-  color: white;
+/* Links (Accounts / Login) */
+.nav-link, .navbar-right a {
+  color: #ecf0f1;
   text-decoration: none;
-  margin-right: 15px;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  transition: color 0.2s;
 }
 
-.nav-link:hover {
-  text-decoration: underline;
+.nav-link:hover, .navbar-right a:hover {
+  color: #3498db; /* Blue highlight */
 }
 
+/* The Logout Button */
 .logout-btn {
-  background-color: #f44336;
-  border: none;
-  padding: 8px 16px;
+  background-color: #e74c3c; /* Red for 'stop/logout' actions */
   color: white;
-  cursor: pointer;
+  border: none;
+  padding: 0.6rem 1.2rem;
   border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s, transform 0.1s;
 }
 
 .logout-btn:hover {
-  background-color: #d32f2f;
+  background-color: #c0392b; /* Darker red on hover */
+}
+
+.logout-btn:active {
+  transform: scale(0.98); /* Slight click effect */
+}
+
+/* Responsive fix: makes it look good on phones */
+@media (max-width: 600px) {
+  .navbar {
+    padding: 1rem;
+  }
 }
