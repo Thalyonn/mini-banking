@@ -14,10 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -36,7 +33,7 @@ public class TransactionController {
      * Gets all transactions where the account number was either receiver or sender
      * */
     @GetMapping("acct/all/{accountNumber}")
-    public ResponseEntity<List<Transaction>> showAllAccountTransactions(String accountNumber){
+    public ResponseEntity<List<Transaction>> showAllAccountTransactions(@PathVariable("accountNumber")String accountNumber){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
             return ResponseEntity.ok(transactionService.getTransactionsByAccount(accountNumber));
@@ -46,7 +43,7 @@ public class TransactionController {
     }
     @GetMapping("/acct/{accountNumber}")
     public ResponseEntity<Page<Transaction>> showAllAccountTransactionsPaged(@RequestParam(defaultValue = "0") int page,
-                                                                             @RequestParam(defaultValue = "5") int size,String accountNumber){
+                                                                             @RequestParam(defaultValue = "5") int size, @PathVariable("accountNumber")String accountNumber){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         Pageable pageable = PageRequest.of(page, size);
 
@@ -56,8 +53,8 @@ public class TransactionController {
             return ResponseEntity.badRequest().build();
         }
     }
-    @GetMapping("/user")
-    public ResponseEntity<List<Transaction>> showAllUserTransactions(Long userId){
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Transaction>> showAllUserTransactions(@PathVariable("userId") Long userId){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
             return ResponseEntity.ok(transactionService.getAllTransactionByUser(userId));
@@ -106,7 +103,7 @@ public class TransactionController {
     /**
      * Controller to retrieve all paged transactions viewed by thr admin page
      * */
-    @PreAuthorize("hasRole('ADMIN')")
+    //@PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin")
     public ResponseEntity<Page<Transaction>> showAllTransactionsAdminPaged(@RequestParam(defaultValue = "0") int page,
                                                                            @RequestParam(defaultValue = "4") int size){
@@ -122,7 +119,7 @@ public class TransactionController {
     /**
      * view all unpaged
      * */
-    @PreAuthorize("hasRole('ADMIN')")
+   // @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/all")
     public ResponseEntity<List<Transaction>> showAllTransactionsAdmin(){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);

@@ -1,0 +1,33 @@
+<h2> Your Accounts Transaction History</h2>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<form action = >
+</form>
+
+<div class="container">
+  <table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Sender Account</th>
+      <th>Receiver Account</th>
+      <th>Amount</th>
+      <th>Timestamp</th>
+      <th>Description</th>
+
+    </tr>
+
+    </thead>
+    <tbody>
+    <tr *ngFor ="let transaction of transactions">
+      <!-- Access properties using interpolation {{ user.propertyName }} -->
+      <td>{{ transaction.transactionId }}</td>
+      <td>{{ transaction.senderAccount}}</td>
+      <td>{{ transaction.receiverAccount}}</td>
+
+      <td>{{ transaction.amount }}</td>
+      <td>{{ transaction.timestamp }}</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
