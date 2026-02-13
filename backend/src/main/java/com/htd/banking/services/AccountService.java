@@ -1,14 +1,14 @@
 package com.htd.banking.services;
 
-import com.htd.banking.exception.AccountAlreadyExistsException;
-import com.htd.banking.exception.AccountNotFound;
-import com.htd.banking.exception.UserNotFoundException;
+import com.htd.banking.exception.*;
 import com.htd.banking.model.Account;
 import com.htd.banking.model.User;
 import com.htd.banking.repository.AccountRepository;
 import com.htd.banking.repository.UserRepository;
+import com.htd.banking.utility.AccountNumberGenerator;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +24,16 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
         this.userRepository = userRepository;
     }
 
+    //auto generate an account number and create account
+    @Transactional
+    public Account createAccount(User user) {
+        //check if user exists first
+        User currentUser = userRepository.findById(user.getUserId())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        String generatedAccNumber = AccountNumberGenerator
+                .generateAccountNumber(currentUser.getUserId());
+        return createAccount(user, generatedAccNumber);
+    }
 
     @Override
     @Transactional
@@ -44,9 +54,27 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
         newAccount.setAccountNumber(accountNumber);
         newAccount.setUser(currentUser);
         newAccount.setBalance(BigDecimal.ZERO);
-        accountRepository.save(newAccount);
-        return null;
+        return accountRepository.save(newAccount);
+
     }
+
+    @Transactional(readOnly = true)
+    public BigDecimal getBalance(String accountNumber, UserDetails userDetails) {
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new AccountNotFound("Account not found"));
+
+        //check if user owns the account OR is an admin
+        boolean isOwner = account.getUser().getUsername().equals(userDetails.getUsername());
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!isOwner && !isAdmin) {
+            throw new UnauthorizedAccessException("You do not have permission to view this account");
+        }
+
+        return account.getBalance();
+    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -111,5 +139,46 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
                 .orElseThrow(() -> new AccountNotFound("Account not found"));
 
     }
+
+    @Transactional
+    public Account deposit(String accountNumber, BigDecimal amount, UserDetails userDetails) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Deposit amount must be positive");
+        }
+
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new AccountNotFound("Account not found"));
+
+        //verify ownership
+        if (!account.getUser().getUsername().equals(userDetails.getUsername())) {
+            throw new UnauthorizedAccessException("You do not own this account");
+        }
+
+        BigDecimal newBalance = account.getBalance().add(amount);
+        return updateBalance(accountNumber, newBalance);
+    }
+
+    @Transactional
+    public Account withdraw(String accountNumber, BigDecimal amount, UserDetails userDetails) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Withdrawal amount must be positive");
+        }
+
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new AccountNotFound("Account not found"));
+
+        //verify ownership
+        if (!account.getUser().getUsername().equals(userDetails.getUsername())) {
+            throw new UnauthorizedAccessException("You do not own this account");
+        }
+
+        if (account.getBalance().compareTo(amount) < 0) {
+            throw new InsufficientBalanceException("Not enough funds to withdraw " + amount);
+        }
+
+        BigDecimal newBalance = account.getBalance().subtract(amount);
+        return updateBalance(accountNumber, newBalance);
+    }
+
 
 }
