@@ -129,18 +129,6 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
 
     }
 
-    @Override
-    public List<Transaction> getAllTransactionByUser(Long userId){
-        AccountService accountService =new AccountService(accountRepository,userRepository);
-        List <Account> userAccounts= accountService.getAccountsByUser(userId);
-        List <Transaction> userTransaction = new ArrayList<>();
-        for(Account account:userAccounts){
-            userTransaction.addAll(getTransactionsByAccount(account.getAccountNumber()));
-        }
-        userTransaction.sort(Comparator.comparing(Transaction::getTimestamp).reversed());
-
-        return userTransaction;
-    }
 
     @Override
     public List<Transaction> getAllTransactions(){
