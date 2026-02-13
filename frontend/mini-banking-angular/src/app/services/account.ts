@@ -8,6 +8,24 @@ export interface Account {
   balance: number;
 }
 
+export interface AccountResponse {
+  accountId: number;
+  accountNumber: string;
+  balance: number;
+  userId: number;
+}
+
+// Future proofing
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+}
+
+export type AccountsResponse = AccountResponse[] | Page<AccountResponse>;
+
 @Injectable({
   providedIn: 'root'
 })
@@ -16,8 +34,8 @@ export class AccountService {
 
   constructor(private http: HttpClient) {}
 
-  getAccounts(): Observable<Account[]> {
-    return this.http.get<Account[]>(this.baseUrl);
+  getAccounts(): Observable<AccountsResponse> {
+    return this.http.get<AccountsResponse>(this.baseUrl);
   }
 
   deposit(id: number, amount: number): Observable<Account> {

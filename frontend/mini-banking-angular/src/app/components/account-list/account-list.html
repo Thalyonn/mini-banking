@@ -1,1 +1,25 @@
-<p>account-list works!</p>
+<div class="accounts-container">
+  <h2>My Accounts</h2>
+
+  <table>
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Account Number</th>
+      <th>Balance</th>
+    </tr>
+    </thead>
+    <tbody>
+    @for (account of accounts; track account.accountId) {
+      <tr>
+        <td>{{ account.accountId }}</td>
+        <td>{{ account.accountNumber }}</td>
+        <td>{{ account.balance | currency }}</td>
+      </tr>
+    }
+    @empty {
+      <tr> <td colspan="3">No accounts found</td> </tr>
+    }
+    </tbody>
+  </table>
+</div>

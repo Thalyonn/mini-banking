@@ -1,36 +1,35 @@
 import { Component, OnInit } from '@angular/core';
-import { AccountService, Account } from '../../services/account';
+import { AccountService, Account, AccountResponse, AccountsResponse } from '../../services/account';
 import { HttpClient } from '@angular/common/http';
+import { CurrencyPipe } from '@angular/common';
 
 @Component({
   selector: 'app-account-list',
-  templateUrl: './account-list.html'
+  templateUrl: './account-list.html',
+  imports: [CurrencyPipe],
+  styleUrls: ['./account-list.css']
 })
+
 export class AccountListComponent implements OnInit {
-  private componentUrl = '/api/accounts';
-  accounts: Account[] = [];
+
+  accounts: AccountResponse[] = [];
+  totalPages = 0;
+  currentPage = 0;
   error = '';
 
-  constructor(
-    private accountService: AccountService,
-    private http: HttpClient
-  ) {}
+  constructor( private accountService: AccountService ) {}
 
   ngOnInit(): void {
-    this.http.get<any[]>(this.componentUrl,
-      { withCredentials: true }
-    ).subscribe({
-      next: data => this.accounts = data,
-      error: (err: any) => {
-        console.error('Failed to load accounts');
-        this.error = 'Could not load accounts';
+    this.accountService.getAccounts().subscribe((data: AccountsResponse) => {
+      if (Array.isArray(data)) {
+        this.accounts = data; // plain list
+        this.totalPages = 1;
+        this.currentPage = 0;
+      } else {
+        this.accounts = data.content; // pageable
+        this.totalPages = data.totalPages;
+        this.currentPage = data.number;
       }
     });
   }
-
-//   ngOnInit() {
-//     this.accountService.getAccounts().subscribe(data => {
-//       this.accounts = data;
-//     });
-//   }
 }
