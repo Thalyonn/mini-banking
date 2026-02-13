@@ -10,11 +10,9 @@ import { Router, RouterLink } from '@angular/router'; // Ensure RouterLink is he
   styleUrl: './header.css',
 })
 export class HeaderComponent {
-  // 1. Define the property type first
   isLoggedIn;
 
   constructor(private auth: AuthService, private router: Router) {
-    // 2. Assign it here, AFTER 'auth' is injected and available
     this.isLoggedIn = this.auth.isAuthenticated;
 
     afterNextRender(() => {
