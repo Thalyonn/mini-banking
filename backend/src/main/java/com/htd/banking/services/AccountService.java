@@ -140,6 +140,7 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
 
     }
 
+    @Deprecated(forRemoval = true)
     @Transactional
     public Account deposit(String accountNumber, BigDecimal amount, UserDetails userDetails) {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
@@ -158,6 +159,7 @@ public class AccountService implements com.htd.banking.interfaces.AccountService
         return updateBalance(accountNumber, newBalance);
     }
 
+    @Deprecated(forRemoval = true)
     @Transactional
     public Account withdraw(String accountNumber, BigDecimal amount, UserDetails userDetails) {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
