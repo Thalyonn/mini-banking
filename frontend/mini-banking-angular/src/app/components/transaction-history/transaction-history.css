@@ -39,7 +39,7 @@
     margin-top: 10px;
     font-style: italic;
     color: #666;
-    font-size: 0.85rem;
+    font-size: 1rem;
 }
 h1{
   font-size:20px;
@@ -53,7 +53,7 @@ h1{
 
 }
 .transaction-id{
-  font-size: 1rem;
+  font-size: 0.75rem;
   color: #666;
   font-style: italic;
 }

@@ -57,13 +57,7 @@ h1{
   color: #666;
   font-style: italic;
 }
-.table-container {
-  justify-content: center;
-  text-align:center;
-  width: 100%;
-  min-height: 300px;
-  position: relative;
-}
+
 .pagination-controls{
    position: fixed;
    left: 20px;
@@ -73,10 +67,8 @@ h1{
  }
 button:hover{
     cursor: pointer;
-
 }
-
-select{
+.accountSearch{
   margin:5px;
   width:40%;
   border:1px;
