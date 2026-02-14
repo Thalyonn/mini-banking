@@ -1,5 +1,7 @@
 <div *ngIf="error" class="error">{{ error }}</div>
-<h1> All Accounts </h1>
+<h2> All Transactions of all Accounts </h2>
+
+<div class ="small-container">
 
 <div class="card-container">
   <div *ngFor ="let transaction of transactions" class="card">
