@@ -49,11 +49,7 @@ public class TransactionController {
     @GetMapping("acct/all/{accountNumber}")
     public ResponseEntity<List<TransactionDto>> showAllAccountTransactions(@PathVariable("accountNumber")String accountNumber){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
-        try{
-            return ResponseEntity.ok(transactionService.getTransactionsByAccount(accountNumber));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(transactionService.getTransactionsByAccount(accountNumber));
     }
     /**
      * Gets all Paged transactions where the account number was either receiver or sender
@@ -64,11 +60,7 @@ public class TransactionController {
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         Pageable pageable = PageRequest.of(page, size);
 
-        try{
-            return ResponseEntity.ok(transactionService.getTransactionsByAccount(accountNumber,pageable));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(transactionService.getTransactionsByAccount(accountNumber,pageable));
     }
     /**
      * Get all Paged transactions that are connected to all the user's accounts
@@ -87,11 +79,7 @@ public class TransactionController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
-        try{
-            return ResponseEntity.ok(transactionService.getAllTransactionByUser(user.get().getUserId(),pageable));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(transactionService.getAllTransactionByUser(user.get().getUserId(),pageable));
     }
     /**
      * Controller that will trigger the transferFunds
@@ -101,11 +89,7 @@ public class TransactionController {
                                                      @RequestParam("amount")BigDecimal amount, @RequestParam(name="description",required = false) String description,
                                                      @AuthenticationPrincipal UserDetails userDetails){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
-        try{
-            return ResponseEntity.ok(transactionService.transferFunds(senderAccount,receiverAccount,amount,description,userDetails));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        return ResponseEntity.ok(transactionService.transferFunds(senderAccount,receiverAccount,amount,description,userDetails));
     }
     /**
      * Endpoint that will trigger a deposit
@@ -114,11 +98,7 @@ public class TransactionController {
     public ResponseEntity<Transaction> depositFunds(@RequestParam("account") String account, @RequestParam("amount")BigDecimal amount,
                                                     @RequestParam(name="description",required = false) String description, @AuthenticationPrincipal UserDetails userDetails){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
-        try{
-            return ResponseEntity.ok(transactionService.deposit(account,amount,description,userDetails));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(transactionService.deposit(account,amount,description,userDetails));
     }
     /**
      * Endpoint for withdrawing from an account
@@ -127,11 +107,7 @@ public class TransactionController {
     public ResponseEntity<Transaction> withdrawFunds(@RequestParam("account") String account, @RequestParam("amount")BigDecimal amount,
                                                      @RequestParam(name="description",required = false) String description, @AuthenticationPrincipal UserDetails userDetails){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
-        try{
-            return ResponseEntity.ok(transactionService.withdraw(account,amount,description,userDetails));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(transactionService.withdraw(account,amount,description,userDetails));
     }
 
     /**
@@ -144,11 +120,7 @@ public class TransactionController {
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         Pageable pageable = PageRequest.of(page, size);
 
-        try{
-            return ResponseEntity.ok(transactionService.getAllTransactions(pageable));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(transactionService.getAllTransactions(pageable));
     }
     /**
      * view all unpaged
@@ -158,10 +130,6 @@ public class TransactionController {
     public ResponseEntity<List<Transaction>> showAllTransactionsAdmin(){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
 
-        try{
-            return ResponseEntity.ok(transactionService.getAllTransactions());
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(transactionService.getAllTransactions());
     }
 }
