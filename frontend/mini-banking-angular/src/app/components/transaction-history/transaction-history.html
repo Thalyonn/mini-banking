@@ -18,30 +18,26 @@
     </form>
   </div>
 </div>
-<div class="table-container">
-  <table>
-    <thead>
-    <tr>
-      <th>ID</th>
-      <th>Sender Account</th>
-      <th>Receiver Account</th>
-      <th>Amount</th>
-      <th>Timestamp</th>
-      <th>Description</th>
-    </tr>
+<div class="card-container">
 
-    </thead>
-    <tbody>
-    <tr *ngFor ="let transaction of transactions">
-      <td>{{ transaction.transactionId }}</td>
-      <td>{{ transaction.senderAccount }}</td>
-      <td>{{ transaction.receiverAccount }}</td>
-      <td>{{ transaction.amount }}</td>
-      <td>{{ transaction.timestamp }}</td>
-      <td>{{ transaction.description }}</td>
-    </tr>
-    </tbody>
-  </table>
+  <div *ngFor ="let transaction of transactions" class="card">
+    <div class="card-header">
+      <span class="timestamp"> Timestamp: {{ transaction.timestamp | date: 'MMM d, h:mm a' }}</span>
+    </div>
+    <div  class="transaction-details">
+      <div class="detail-row">
+        <span><strong>From:</strong> {{ transaction.senderAccount }}</span>
+        <span class="amount"><strong>Amount:</strong> {{ transaction.amount | currency:'PHP' }}</span>
+
+      </div>
+      <div class="detail-row">
+        <span><strong>To:</strong> {{ transaction.receiverAccount }}</span>
+        <span class="description">{{ transaction.description }}</span>
+      </div>
+    </div>
+    <span>Transaction ID: {{ transaction.transactionId }} </span>
+
+  </div>
 </div>
 
 <div class="pagination-controls" *ngIf="totalPages > 0">
