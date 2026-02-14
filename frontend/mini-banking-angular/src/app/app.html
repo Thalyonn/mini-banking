@@ -6,3 +6,10 @@
 <router-outlet>
   <!-- Wired SPA -->
 </router-outlet>
+
+<!-- Toast -->
+@if (toast.message()) {
+<div class="toast" [class.error]="toast.type() === 'error'">
+  {{ toast.message() }}
+</div>
+}

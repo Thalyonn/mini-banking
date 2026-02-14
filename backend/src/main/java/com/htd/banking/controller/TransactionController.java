@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -91,14 +92,14 @@ public class TransactionController {
      * Controller that will trigger the transferFunds
      * */
     @PostMapping("/transfer")
-    public ResponseEntity<Transaction> transferFunds(@RequestParam("sender") String senderAccount, @RequestParam("receiver") String receiverAccount,
+    public ResponseEntity<?> transferFunds(@RequestParam("sender") String senderAccount, @RequestParam("receiver") String receiverAccount,
                                                      @RequestParam("amount")BigDecimal amount, @RequestParam(name="description",required = false) String description,
                                                      @AuthenticationPrincipal UserDetails userDetails){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         try{
             return ResponseEntity.ok(transactionService.transferFunds(senderAccount,receiverAccount,amount,description,userDetails));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
     @PostMapping("/deposit")

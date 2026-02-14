@@ -7,7 +7,7 @@ import { tap, Observable, of, catchError } from 'rxjs';
 export class AuthService {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
-  
+
   isAuthenticated = signal<boolean>(false);
   userRole = signal<string | null>(null); // CRITICAL: Start as null
 
@@ -22,7 +22,7 @@ export class AuthService {
       }),
       catchError(() => {
         this.isAuthenticated.set(false);
-        this.userRole.set('GUEST'); 
+        this.userRole.set('GUEST');
         return of(null);
       })
     );

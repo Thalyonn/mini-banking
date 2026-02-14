@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { AccountService, Account } from './services/account';
 import { HeaderComponent } from './header/header';
 import { TransactionService, Transaction } from './services/transaction';
+import { ToastService } from './core/toast';
 
 @Component({
   selector: 'app-root',
@@ -13,5 +14,7 @@ import { TransactionService, Transaction } from './services/transaction';
   imports: [CommonModule, RouterOutlet, HeaderComponent]
 })
 export class App {
+
+  constructor(public toast: ToastService) {}
 
 }
