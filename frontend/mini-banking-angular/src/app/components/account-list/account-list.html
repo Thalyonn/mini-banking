@@ -7,7 +7,22 @@
     <li>
       <span>Account: {{ acc.accountNumber }}</span>
       <span>Balance: {{ acc.balance }}</span>
+      <div class="account-actions">
+        <button (click)="openDepositModal(acc.accountNumber)">
+          Deposit
+        </button>
+        <button (click)="openWithdrawModal(acc.accountNumber)">
+          Withdraw
+        </button>
+        <button class="transfer-btn"
+                (click)="openTransferModal(acc.accountNumber)">
+          Transfer
+        </button>
+      </div>
     </li>
+  }
+  @empty {
+    <li> <span>No accounts found</span> </li>
   }
 </ul>
 
@@ -15,3 +30,156 @@
   <button (click)="createAccount()">Create New Account</button>
   <button (click)="loadAccounts()">Refresh Accounts</button>
 </div>
+
+<!-- WITHDRAW MODAL -->
+@if (showWithdrawModal()) {
+<div class="modal-backdrop">
+  <div class="modal">
+    <h3>Withdraw Funds</h3>
+
+    <form (ngSubmit)="submitWithdraw()">
+      <div class="form-group">
+        <label>Account:
+          <input type="text" [value]="selectedAccount()" disabled />
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Amount:
+          <input type="number"
+                 [(ngModel)]="withdrawAmount"
+                 name="amount"
+                 required
+                 min="0.01"
+                 step="0.01" />
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Description:
+          <input type="text"
+                 [(ngModel)]="withdrawDescription"
+                 name="description" />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit">Confirm</button>
+        <button type="button" (click)="closeWithdrawModal()">Cancel</button>
+      </div>
+    </form>
+
+    <div class="error" *ngIf="withdrawError()">
+      {{ withdrawError() }}
+    </div>
+  </div>
+</div>
+}
+
+<!-- DEPOSIT MODAL -->
+@if (showDepositModal()) {
+<div class="modal-backdrop">
+  <div class="modal">
+    <h3>Deposit Funds</h3>
+
+    <form (ngSubmit)="submitDeposit()" class="modal-form">
+
+      <div class="form-group">
+        <label>Account</label>
+        <input type="text"
+               [value]="selectedDepositAccount()"
+               disabled />
+      </div>
+
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number"
+               [(ngModel)]="depositAmount"
+               name="depositAmount"
+               required
+               min="0.01"
+               step="0.01" />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text"
+               [(ngModel)]="depositDescription"
+               name="depositDescription" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit">Confirm</button>
+        <button type="button"
+                class="secondary-btn"
+                (click)="closeDepositModal()">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+
+    <div class="error" *ngIf="depositError()">
+      {{ depositError() }}
+    </div>
+  </div>
+</div>
+}
+
+<!-- TRANSFER MODAL -->
+@if (showTransferModal()) {
+<div class="modal-backdrop">
+  <div class="modal">
+    <h3>Transfer Funds</h3>
+
+    <form (ngSubmit)="submitTransfer()" class="modal-form">
+
+      <div class="form-group">
+        <label>From Account</label>
+        <input type="text"
+               [value]="selectedSenderAccount()"
+               disabled />
+      </div>
+
+      <div class="form-group">
+        <label>To Account</label>
+        <input type="text"
+               [(ngModel)]="receiverAccount"
+               name="receiverAccount"
+               required />
+      </div>
+
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number"
+               [(ngModel)]="transferAmount"
+               name="transferAmount"
+               required
+               min="0.01"
+               step="0.01" />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text"
+               [(ngModel)]="transferDescription"
+               name="transferDescription" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit">Confirm</button>
+        <button type="button"
+                class="secondary-btn"
+                (click)="closeTransferModal()">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+
+    <div class="error" *ngIf="transferError()">
+      {{ transferError() }}
+    </div>
+  </div>
+</div>
+}

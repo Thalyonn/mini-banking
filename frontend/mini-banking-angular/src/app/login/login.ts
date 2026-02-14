@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../services/auth';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router'
+import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -15,10 +15,17 @@ export class LoginComponent implements OnInit {
   username = '';
   password = '';
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
-    this.message = history.state?.['message'] ?? null;
+    this.route.queryParamMap.subscribe(params  => {
+      this.message = params.get('message');
+    });
+    if (!this.message) this.message = history.state?.['message'] ?? null;
   }
 
   goToRegister() {
@@ -31,7 +38,7 @@ export class LoginComponent implements OnInit {
         this.authService.checkAuthStatus().subscribe({
           next: () => {
             const role = this.authService.userRole();
-            
+
             if (role === 'ROLE_ADMIN') {
               this.router.navigate(['/admin']);
             } else {

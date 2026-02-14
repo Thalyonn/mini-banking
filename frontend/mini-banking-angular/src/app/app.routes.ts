@@ -39,8 +39,14 @@ const userGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  if (auth.userRole() !== null) {
+  if (auth.userRole() !== null && auth.userRole() !== 'GUEST') {
     return auth.userRole() === 'ROLE_USER' ? true : router.parseUrl('/admin');
+  }
+  else {
+    return router.createUrlTree(
+      ['/signin'],
+      { queryParams: { message: 'Session Expired. Please Log in Again.'}}
+    );
   }
 
   return toObservable(auth.userRole).pipe(
@@ -57,8 +63,8 @@ const userGuard: CanActivateFn = () => {
 export const routes: Routes = [
   { path: 'signin', component: LoginComponent },
   { path: 'register', component: Register },
-  { path: 'transaction-history', component: TransactionComponent },
   { path: '', component: LandingPage, pathMatch: 'full' },
+  { path: 'transaction-history', component: TransactionComponent },
   {
     path: '',
     resolve: { initialAuth: authResolver },
