@@ -32,7 +32,7 @@ export class TransactionComponent implements OnInit {
   accounts: Account[] = [] //only need account number
   currentPage: number = 0;
   totalPages: number = 0;
-  pageSize: number = 5;
+  pageSize: number = 4;
   error='';
   private searchAccountNumber: string = '';
 

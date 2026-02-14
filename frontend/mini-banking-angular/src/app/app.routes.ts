@@ -1,6 +1,7 @@
 import { LoginComponent } from './login/login';
 import { AccountListComponent } from './components/account-list/account-list';
 import { TransactionComponent } from './components/transaction-history/transaction-history';
+import { TransactionAdminComponent } from './components/transaction-history/admin/transaction-history';
 
 import { Register } from './register/register';
 import { LandingPage } from './landing-page/landing-page';
@@ -71,6 +72,8 @@ export const routes: Routes = [
     children: [
       { path: 'accounts', component: AccountListComponent, canActivate: [userGuard] },
       { path: 'admin', component: AdminDashboardComponent, canActivate: [adminGuard] },
+      { path: 'admin/transaction-history', component: TransactionAdminComponent,canActivate: [adminGuard]  },
+
     ]
   },
   { path: '**', redirectTo: '' }

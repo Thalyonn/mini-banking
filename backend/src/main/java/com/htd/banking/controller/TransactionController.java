@@ -44,7 +44,6 @@ public class TransactionController {
 
     }
     /**
-     *
      * Gets all transactions where the account number was either receiver or sender
      * */
     @GetMapping("acct/all/{accountNumber}")
@@ -56,6 +55,9 @@ public class TransactionController {
             return ResponseEntity.badRequest().build();
         }
     }
+    /**
+     * Gets all Paged transactions where the account number was either receiver or sender
+     * */
     @GetMapping("/acct/{accountNumber}")
     public ResponseEntity<Page<TransactionDto>> showAllAccountTransactionsPaged(@RequestParam(defaultValue = "0") int page,
                                                                              @RequestParam(defaultValue = "5") int size, @PathVariable("accountNumber")String accountNumber){
@@ -68,6 +70,9 @@ public class TransactionController {
             return ResponseEntity.badRequest().build();
         }
     }
+    /**
+     * Get all Paged transactions that are connected to all the user's accounts
+     * */
     @GetMapping("/user")
     public ResponseEntity<Page<TransactionDto>> showAllUserTransactions(@RequestParam(defaultValue = "0") int page,
                                                                         @RequestParam(defaultValue = "5") int size, @AuthenticationPrincipal UserDetails userDetails){
@@ -102,6 +107,9 @@ public class TransactionController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+    /**
+     * Endpoint that will trigger a deposit
+     * */
     @PostMapping("/deposit")
     public ResponseEntity<Transaction> depositFunds(@RequestParam("account") String account, @RequestParam("amount")BigDecimal amount,
                                                     @RequestParam(name="description",required = false) String description, @AuthenticationPrincipal UserDetails userDetails){
@@ -127,11 +135,11 @@ public class TransactionController {
     }
 
     /**
-     * Controller to retrieve all paged transactions viewed by thr admin page
+     * Controller to retrieve all paged transactions viewed by the admin page
      * */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin")
-    public ResponseEntity<Page<Transaction>> showAllTransactionsAdminPaged(@RequestParam(defaultValue = "0") int page,
+    public ResponseEntity<Page<?>> showAllTransactionsAdminPaged(@RequestParam(defaultValue = "0") int page,
                                                                            @RequestParam(defaultValue = "4") int size){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         Pageable pageable = PageRequest.of(page, size);

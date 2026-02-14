@@ -144,8 +144,14 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         return transactionRepository.findAll();
     }
     @Override
-    public Page<Transaction> getAllTransactions(Pageable pageable){
-        return transactionRepository.findAll(pageable);
+    public Page<TransactionDto> getAllTransactions(Pageable pageable){
+
+        Page<Transaction> transactions= transactionRepository.findAll(pageable);
+        Page<TransactionDto> transactionDtosPage = transactions.map(transaction -> {
+            TransactionDto dto = new TransactionDto(transaction);
+            return dto;
+        });
+        return transactionDtosPage;
     }
     @Override
     public List<TransactionDto> getAllTransactionByUser(Long userId){

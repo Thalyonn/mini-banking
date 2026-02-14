@@ -1,7 +1,7 @@
 import { Component, signal, inject, afterNextRender } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AdminService } from '../services/admin';
-
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
@@ -11,27 +11,30 @@ import { AdminService } from '../services/admin';
 })
 export class AdminDashboardComponent {
   private adminService = inject(AdminService);
-  
+
   view = signal<'users' | 'accounts'>('users');
   loading = signal<boolean>(false);
 
   // Pagination Signals (Spring uses 0-based indexing)
   userPage = signal<number>(0);
   userTotalPages = signal<number>(0);
-  
+
   accountPage = signal<number>(0);
   accountTotalPages = signal<number>(0);
 
   users = signal<any[]>([]);
   accounts = signal<any[]>([]);
 
-  constructor() {
+  constructor(private router: Router) {
     afterNextRender(() => {
       this.loadUsers(0);
       this.loadAccounts(0);
     });
   }
-
+//Probably will be temporary
+goToTransactionHistory(): void {
+  this.router.navigate(['/admin/transaction-history']);
+}
   loadUsers(page: number) {
     this.loading.set(true);
     this.adminService.getRegularUsersPaged(page).subscribe({
