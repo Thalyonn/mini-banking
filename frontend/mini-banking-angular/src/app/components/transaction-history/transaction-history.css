@@ -1,4 +1,10 @@
 
+h2 {
+  font-size: 30px;
+  color: #2c3e50;
+  padding:10px;
+}
+
 .card-container {
     display:flex;
     flex-wrap: wrap;
@@ -64,22 +70,49 @@ h1{
   min-height: 300px;
   position: relative;
 }
-.pagination-controls{
-   position: fixed;
-   left: 20px;
-   bottom: 15px;
-   width: 100%;
-   margin-left: 5px;
- }
+
 button:hover{
     cursor: pointer;
-
 }
 
 select{
+  border-radius: 5px;
   margin:5px;
   width:40%;
-  border:1px;
-  border-style:solid;
-  padding:3px;
+  padding:7px;
+  border:1px solid gray;
+}
+.filter-btn {
+   background-color: #007bff;
+   color: #fff;
+   border: none;
+   border-radius: 5px;
+   padding: 8px 8px;
+   width:100px;
+ }
+.pagination-controls{
+  display: flex;
+   justify-content: center;
+   align-items: center;
+   gap: 1rem;
+   margin-top: 1px;
+   padding: 1rem;
+   background: #fdfdfd;
+   border-top: 1px solid #eee;
+ }
+.prev-btn, .next-btn {
+  border-radius: 50%;
+  background:white;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
+  padding: 5px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-block;
+  margin: 3px;
+}
+.prev-btn::before{
+content: "\00AB";
+}
+.next-btn::after{
+content: "\00BB";
 }

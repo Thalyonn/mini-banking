@@ -27,7 +27,7 @@ export interface Account{
 
 export class TransactionComponent implements OnInit {
   private componentUrl = '/api/transactions';
-  headerText: string = 'Transaction History for all Accounts!';
+  headerText: string = 'Transaction History for All Your Accounts!';
   transactions: Transaction[] = [];
   accounts: Account[] = [] //only need account number
   currentPage: number = 0;
@@ -56,7 +56,7 @@ private handleData(data: any,filtered=false) {
       this.currentPage = data.number;
 
       if (filtered)
-        this.headerText = "Your Account Transaction History"
+        this.headerText = "Transaction History For Your Account"
       this.cdr.detectChanges();
       console.log('Updated Transactions:', this.transactions);
     }
@@ -98,6 +98,8 @@ private handleData(data: any,filtered=false) {
         event.preventDefault(); // Stop the page from refreshing
       }
       const accountNumber = this.accountForm.value.selectedAccount;
+      if (accountNumber =="")
+        this.loadTransactions();
       if (!accountNumber) return;
         this.http.get<Transaction[]>(`${this.componentUrl}/acct/${accountNumber}`, { withCredentials: true })
           .subscribe({

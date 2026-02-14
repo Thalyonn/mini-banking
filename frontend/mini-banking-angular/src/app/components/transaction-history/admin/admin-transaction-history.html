@@ -1,14 +1,16 @@
 <div *ngIf="error" class="error">{{ error }}</div>
-<h1> All Accounts </h1>
 <div class ="small-container">
+  <h1> All Accounts </h1>
+
   <div class="filter-container">
-    <form (submit)="getByAccount($event)"> <input
-      class ="accountSearch"
-      type="text"
-      name="accountSearch"
-      placeholder="Input Account"
-      [formControl]="accountControl">
-      <button style ="border:1px solid; padding:2px" class="primary" type="submit">
+    <form (submit)="getByAccount($event)">
+      <input
+        class ="accountSearch"
+        type="text"
+        name="accountSearch"
+        placeholder="Search Account"
+        [formControl]="accountControl">
+      <button  class="search-button" type="submit">
         Search
       </button>
     </form>
@@ -40,16 +42,18 @@
 
 <div class="pagination-controls" *ngIf="totalPages > 0">
   <button
+    class="prev-btn"
     (click)="goToPage(currentPage - 1)"
     [disabled]="currentPage === 0">
-    Prev |
+    Prev
   </button>
 
   <span> Page {{ currentPage + 1 }} of {{ totalPages }} </span>
 
   <button
+    class="next-btn"
     (click)="goToPage(currentPage + 1)"
     [disabled]="currentPage >= totalPages - 1">
-    | Next
+    Next
   </button>
 </div>

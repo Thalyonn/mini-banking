@@ -58,20 +58,52 @@ h1{
   font-style: italic;
 }
 
+.prev-btn, .next-btn {
+  border-radius: 50%;
+  background:white;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
+  padding: 5px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-block;
+  margin: 3px;
+}
 .pagination-controls{
-   position: fixed;
-   left: 20px;
-   bottom: 15px;
-   width: 100%;
-   margin-left: 5px;
+  display: flex;
+   justify-content: center;
+   align-items: center;
+   gap: 1rem;
+   margin-top: 1px;
+   padding: 1rem;
+   background: #fdfdfd;
+   border-top: 1px solid #eee;
  }
+
+.search-button {
+   background-color: #007bff;
+   color: #fff;
+   border: none;
+   border-radius: 5px;
+   padding: 8px 8px; /* Top/Bottom padding 15px, Left/Right 30px */
+   cursor: pointer;
+   width:100px;
+ }
+ .accountSearch{
+    border-radius: 5px;
+    margin:5px;
+    width:40%;
+    padding:7px;
+    border:1px solid gray;
+
+ }
+.prev-btn::before{
+content: "\00AB";
+}
+.next-btn::after{
+content: "\00BB";
+}
+
 button:hover{
     cursor: pointer;
 }
-.accountSearch{
-  margin:5px;
-  width:40%;
-  border:1px;
-  border-style:solid;
-  padding:3px;
-}
+
