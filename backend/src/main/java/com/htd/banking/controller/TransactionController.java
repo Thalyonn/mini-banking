@@ -129,7 +129,7 @@ public class TransactionController {
     /**
      * Controller to retrieve all paged transactions viewed by thr admin page
      * */
-    //@PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin")
     public ResponseEntity<Page<Transaction>> showAllTransactionsAdminPaged(@RequestParam(defaultValue = "0") int page,
                                                                            @RequestParam(defaultValue = "4") int size){
@@ -145,7 +145,7 @@ public class TransactionController {
     /**
      * view all unpaged
      * */
-   // @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/all")
     public ResponseEntity<List<Transaction>> showAllTransactionsAdmin(){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);

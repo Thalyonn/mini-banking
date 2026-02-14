@@ -12,23 +12,33 @@ import java.util.List;
 
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
-    @Query("SELECT t FROM Transaction t WHERE " +
-            " (t.senderAccount.accountNumber) =  :accountNumber OR (t.receiverAccount.accountNumber) = :accountNumber")
+    @Query("SELECT t FROM Transaction t " +
+            "LEFT JOIN t.senderAccount s " + // Explicitly Left Join Sender
+            "LEFT JOIN t.receiverAccount r " + // Explicitly Left Join Receiver
+            "WHERE s.accountNumber = :accountNumber " +
+            "OR r.accountNumber = :accountNumber")
     List<Transaction> findByAccountNumber(@Param("accountNumber")String accountNumber);
-    @Query("SELECT t FROM Transaction t WHERE " +
-            " (t.senderAccount.accountNumber) =  :accountNumber OR (t.receiverAccount.accountNumber) = :accountNumber")
+    @Query("SELECT t FROM Transaction t " +
+            "LEFT JOIN t.senderAccount s " + // Explicitly Left Join Sender
+            "LEFT JOIN t.receiverAccount r " + // Explicitly Left Join Receiver
+            "WHERE s.accountNumber = :accountNumber " +
+            "OR r.accountNumber = :accountNumber")
     Page<Transaction> findByAccountNumber(@Param("accountNumber")String accountNumber, Pageable pageable);
 
     Transaction findByTransactionId(Long id);
 
 
     @Query("SELECT DISTINCT t FROM Transaction t " +
+            "LEFT JOIN t.senderAccount s " + // Explicitly Left Join Sender
+            "LEFT JOIN t.receiverAccount r " +
             "WHERE t.senderAccount.user.id = :userId " +
             "OR t.receiverAccount.user.id = :userId " +
             "ORDER BY t.timestamp DESC")
     List<Transaction> findAllByUserId(@Param("userId") Long userId);
 
     @Query("SELECT DISTINCT t FROM Transaction t " +
+            "LEFT JOIN t.senderAccount s " + // Explicitly Left Join Sender
+            "LEFT JOIN t.receiverAccount r " +
             "WHERE t.senderAccount.user.id = :userId " +
             "OR t.receiverAccount.user.id = :userId " +
             "ORDER BY t.timestamp DESC")

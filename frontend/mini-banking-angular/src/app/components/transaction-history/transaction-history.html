@@ -19,23 +19,37 @@
   </div>
 </div>
 <div class="card-container">
-
   <div *ngFor ="let transaction of transactions" class="card">
     <div class="card-header">
-      <span class="timestamp"> Timestamp: {{ transaction.timestamp | date: 'MMM d, h:mm a' }}</span>
+      <span class="timestamp"> {{ transaction.timestamp | date: 'MMM d, h:mm a' }}</span>
     </div>
     <div  class="transaction-details">
-      <div class="detail-row">
-        <span><strong>From:</strong> {{ transaction.senderAccount }}</span>
-        <span class="amount"><strong>Amount:</strong> {{ transaction.amount | currency:'PHP' }}</span>
+        <div class="detail-row" *ngIf="transaction.type !== 'neutral'">
+          <div class="detail-row">
+            <span><strong>{{ transaction.type === 'sender' ? 'Sent To:' : 'Received From:' }} </strong>
+            {{ transaction.type === 'sender' ? transaction.receiverAccount : transaction.senderAccount }} </span>
+          </div>
+          <span class="amount" [style.color]="transaction.type === 'sender' ? '#d32f2f' : transaction.type === 'receiver' ? '#2e7d32' : '#555'"><strong>Amount:</strong> {{ transaction.amount | currency:'PHP' }}</span>
+        </div>
+
+        <div class="detail-row neutral-details" *ngIf="transaction.type === 'neutral'">
+          <div class="detail-row">
+            <span><strong>From:</strong> {{ transaction.senderAccount }}</span>
+          </div>
+          <div>
+            <span><strong>To:</strong> {{ transaction.receiverAccount }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="amount"><strong>Amount:</strong> {{ transaction.amount | currency:'PHP' }}</span>
+          </div>
 
       </div>
+
       <div class="detail-row">
-        <span><strong>To:</strong> {{ transaction.receiverAccount }}</span>
         <span class="description">{{ transaction.description }}</span>
       </div>
     </div>
-    <span>Transaction ID: {{ transaction.transactionId }} </span>
+    <span class ="transaction-id">Transaction ID: {{ transaction.transactionId }} </span>
 
   </div>
 </div>

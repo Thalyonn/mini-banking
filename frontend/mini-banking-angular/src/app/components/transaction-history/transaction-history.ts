@@ -10,7 +10,8 @@ export interface Transaction {
   senderAccount: string;
   receiverAccount: string;
   timestamp: string;
-  description: string
+  description: string;
+  type?: 'sender' | 'receiver' | 'neutral';
 }
 export interface Account{
   accountNumber:string;
@@ -35,10 +36,25 @@ export class TransactionComponent implements OnInit {
   error='';
   private searchAccountNumber: string = '';
 
-  private handleData(data: any,filtered=false) {
-      this.transactions = data.content;
+
+private handleData(data: any,filtered=false) {
+      const selectedAccount = this.accountForm.value.selectedAccount;
+      this.transactions = data.content.map((t: any) => {
+        if (filtered && selectedAccount) {
+          const isSender = String(t.senderAccount) === String(selectedAccount);
+          return {
+            ...t,
+            type: isSender ? 'sender' : 'receiver'
+           };
+        }
+      else
+       return{...t,
+         type: 'neutral'};
+      })
+
       this.totalPages = data.totalPages;
       this.currentPage = data.number;
+
       if (filtered)
         this.headerText = "Your Account Transaction History"
       this.cdr.detectChanges();
@@ -64,7 +80,7 @@ export class TransactionComponent implements OnInit {
 
         }
       });
-    }
+  }
     loadTransactions(page: number = 0): void {
       const params = { page: page.toString(), size: this.pageSize.toString() };
       this.http.get<Transaction[]>(`${this.componentUrl}/user`, {params, withCredentials: true })

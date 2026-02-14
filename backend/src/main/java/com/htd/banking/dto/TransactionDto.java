@@ -1,5 +1,6 @@
 package com.htd.banking.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.htd.banking.model.Account;
 import com.htd.banking.model.Transaction;
 import jakarta.persistence.JoinColumn;
@@ -16,6 +17,7 @@ public class TransactionDto {
 
     private LocalDateTime timestamp;
     private String senderAccount;
+    @JsonProperty("receiverAccount")
     private String receiverAccount;
     private BigDecimal amount;
     private String description;
@@ -23,8 +25,13 @@ public class TransactionDto {
 
     public TransactionDto(Transaction transaction){
         this.timestamp=transaction.getTimestamp();
-        this.senderAccount = transaction.getSenderAccount().getAccountNumber();
-        this.receiverAccount = transaction.getReceiverAccount().getAccountNumber();
+        if(transaction.getSenderAccount()!=null)
+            this.senderAccount = transaction.getSenderAccount().getAccountNumber();
+        else senderAccount="Deposit";
+        if(transaction.getReceiverAccount()!=null)
+            this.receiverAccount = transaction.getReceiverAccount().getAccountNumber();
+        else
+            this.receiverAccount ="Withdrawal";
         this.amount = transaction.getAmount();
         this.transactionId = transaction.getTransactionId();
         this.description = transaction.getDescription();

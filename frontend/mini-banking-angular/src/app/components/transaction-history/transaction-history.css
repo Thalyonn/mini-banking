@@ -52,6 +52,11 @@ h1{
     text-align:center;
 
 }
+.transaction-id{
+  font-size: 1rem;
+  color: #666;
+  font-style: italic;
+}
 .table-container {
   justify-content: center;
   text-align:center;
