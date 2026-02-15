@@ -1,6 +1,7 @@
 import { Component, afterNextRender } from '@angular/core';
 import { AuthService } from '../services/auth';
-import { Router, RouterLink } from '@angular/router'; // Ensure RouterLink is here if standalone
+import { Router, RouterLink } from '@angular/router';
+import { switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-header',
@@ -21,7 +22,9 @@ export class HeaderComponent {
   }
 
   onLogout(): void {
-    this.auth.logout().subscribe({
+    this.auth.logout().pipe(
+        switchMap(() => this.auth.checkAuthStatus())
+      ).subscribe({
       next: () => this.router.navigate(['/login']),
       error: (err) => console.error('Logout failed', err)
     });
