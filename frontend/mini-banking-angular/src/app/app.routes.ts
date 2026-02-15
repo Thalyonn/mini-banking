@@ -9,6 +9,7 @@ import { AdminDashboardComponent } from './admin-dashboard/admin-dashboard';
 import { Routes, Router, CanActivateFn, ResolveFn } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from './services/auth';
+import { Message } from './services/message';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { filter, map, take, of } from 'rxjs';
 
@@ -21,13 +22,13 @@ const adminGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   //if we already have the role, check it immediately
-  if (auth.userRole() !== null) {
+  if (auth.userRole() !== null && auth.userRole() !== 'GUEST') {
     return auth.userRole() === 'ROLE_ADMIN' ? true : router.parseUrl('/accounts');
   }
 
   // if it was null (on refresh), wait for the signal to be populated by the resolver
   return toObservable(auth.userRole).pipe(
-    filter(role => role !== null), //only proceed when signal is no longer null
+    filter(role => role !== null && role !== 'GUEST'), //only proceed when signal is not null or unauth'd (GUEST)
     take(1),                       //complete after the first real value
     map(role => {
       console.log(`[Guard] Resolved Role: ${role}`);
@@ -39,15 +40,14 @@ const adminGuard: CanActivateFn = () => {
 const userGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
+  const message = inject(Message);
 
   if (auth.userRole() !== null && auth.userRole() !== 'GUEST') {
     return auth.userRole() === 'ROLE_USER' ? true : router.parseUrl('/admin');
   }
   else {
-    return router.createUrlTree(
-      ['/signin'],
-      { queryParams: { message: 'Session Expired. Please Log in Again.'}}
-    );
+    message.set('Session Expired. Please log in again.');
+    return router.parseUrl('/signin');
   }
 
   return toObservable(auth.userRole).pipe(

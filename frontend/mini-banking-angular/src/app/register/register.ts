@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Message } from '../services/message';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
@@ -11,11 +12,18 @@ import { FormsModule } from '@angular/forms';
 })
 export class Register {
 
-  username: string = '';
+    username: string = '';
     password: string = '';
-    message: string | null = null;
+    message: Signal<string | null>;
 
-    constructor(private http: HttpClient, private router: Router) {}
+    constructor(
+      private http: HttpClient,
+      private router: Router,
+      private messageService: Message
+    ) {
+      this.message = this.messageService.message;
+      if (this.message() !== null && this.message()?.toLowerCase().includes('log in')) this.messageService.clear();
+    }
 
     goToLogin() {
       this.router.navigate(['/signin']);
@@ -26,17 +34,9 @@ export class Register {
 
       this.http.post('/api/users/register', payload, { withCredentials: true }).subscribe({
         next: () => {
-          this.message = 'Registration successful!';
           this.username = '';
           this.password = '';
           this.router.navigate(['/signin']);
-        },
-        error: (err) => {
-          if (err.error && err.error.message) {
-            this.message = err.error.message;
-          } else {
-            this.message = 'Registration failed. Please try again.';
-          }
         }
       });
     }

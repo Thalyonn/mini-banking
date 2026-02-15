@@ -9,7 +9,7 @@
 
 <!-- Toast -->
 @if (toast.message()) {
-<div class="toast" [class.error]="toast.type() === 'error'">
+<div class="toast" [class.error]="toast.type() === 'error'" [class.success]="toast.type() === 'success'">
   {{ toast.message() }}
 </div>
 }

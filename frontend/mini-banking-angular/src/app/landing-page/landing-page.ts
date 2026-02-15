@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Message } from '../services/message';
 
 @Component({
   selector: 'app-landing-page',
@@ -9,7 +10,12 @@ import { Router } from '@angular/router';
 })
 export class LandingPage {
 
-  constructor(private router: Router) {}
+  message!: Signal<string | null>;
+
+  constructor(private router: Router, private messageService: Message) {
+    this.message = this.messageService.message;
+    if (this.message() !== null) this.messageService.clear();
+  }
 
   goToLogin() {
     this.router.navigate(['/signin']);

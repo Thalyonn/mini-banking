@@ -8,9 +8,9 @@
     Password:
     <input type="password" [(ngModel)]="password" name="password" required>
   </label>
-  @if (message) {
+  @if (message()) {
   <div class="alert warning">
-    {{ message }}
+    {{ message() }}
   </div>
   }
   <button type="submit">Register</button>

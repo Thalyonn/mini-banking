@@ -1,6 +1,8 @@
 <h2>My Accounts</h2>
 
-<div *ngIf="error()" class="error">{{ error() }}</div>
+@if (error()) {
+  <div class="error">{{ error() }}</div>
+}
 
 <ul>
   @for (acc of accounts(); track acc.accountNumber) {
@@ -68,10 +70,6 @@
         <button type="button" (click)="closeWithdrawModal()">Cancel</button>
       </div>
     </form>
-
-    <div class="error" *ngIf="withdrawError()">
-      {{ withdrawError() }}
-    </div>
   </div>
 </div>
 }
@@ -118,10 +116,6 @@
       </div>
 
     </form>
-
-    <div class="error" *ngIf="depositError()">
-      {{ depositError() }}
-    </div>
   </div>
 </div>
 }
@@ -176,10 +170,6 @@
       </div>
 
     </form>
-
-    <div class="error" *ngIf="transferError()">
-      {{ transferError() }}
-    </div>
   </div>
 </div>
 }

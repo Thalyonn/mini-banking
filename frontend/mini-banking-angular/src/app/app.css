@@ -16,6 +16,10 @@
   background: #e74c3c;
 }
 
+.toast.success {
+  background: #2ecc71;
+}
+
 @keyframes slideIn {
   from {
     opacity: 0;

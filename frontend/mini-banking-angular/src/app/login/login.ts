@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { AuthService } from '../services/auth';
+import { Message } from '../services/message';
 import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { ToastService } from '../core/toast'
 
 @Component({
   selector: 'app-login',
@@ -10,22 +12,18 @@ import { Router, ActivatedRoute } from '@angular/router';
   standalone: true,
   imports: [FormsModule]
 })
-export class LoginComponent implements OnInit {
-  message: string | null = null;
+export class LoginComponent {
+  message!: Signal<string | null>;
   username = '';
   password = '';
 
   constructor(
     private authService: AuthService,
     private router: Router,
-    private route: ActivatedRoute
-  ) {}
-
-  ngOnInit(): void {
-    this.route.queryParamMap.subscribe(params  => {
-      this.message = params.get('message');
-    });
-    if (!this.message) this.message = history.state?.['message'] ?? null;
+    private messageService: Message,
+    private toast: ToastService
+  ) {
+    this.message = this.messageService.message;
   }
 
   goToRegister() {
@@ -40,16 +38,14 @@ export class LoginComponent implements OnInit {
             const role = this.authService.userRole();
 
             if (role === 'ROLE_ADMIN') {
+              this.toast.showSuccess('Admin login Success!');
               this.router.navigate(['/admin']);
             } else {
+              this.toast.showSuccess('Login Success!');
               this.router.navigate(['/accounts']);
             }
-          },
-          error: () => this.router.navigate(['/login'], { state: { message: 'Session Error' } })
+          }
         });
-      },
-      error: () => {
-        this.router.navigate(['/login'], { state: { message: 'Invalid Credentials' } });
       }
     });
   }
