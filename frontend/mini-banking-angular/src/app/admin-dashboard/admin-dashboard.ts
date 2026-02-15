@@ -33,7 +33,7 @@ export class AdminDashboardComponent {
   }
 //Probably will be temporary
 goToTransactionHistory(): void {
-  this.router.navigate(['/admin/transaction-history']);
+  this.router.navigate(['/admin/transactions']);
 }
   loadUsers(page: number) {
     this.loading.set(true);

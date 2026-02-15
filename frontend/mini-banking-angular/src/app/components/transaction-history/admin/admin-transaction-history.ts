@@ -18,10 +18,10 @@ export interface Account{
   }
 
 @Component({
-  selector: 'transaction-history',
+  selector: 'admin-transaction-history',
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './transaction-history.html',
-  styleUrls: ['./transaction-history.css']
+  templateUrl: './admin-transaction-history.html',
+  styleUrls: ['./admin-transaction-history.css']
 
 })
 
@@ -30,7 +30,7 @@ export class TransactionAdminComponent implements OnInit {
   transactions: Transaction[] = [];
   currentPage: number = 0;
   totalPages: number = 0;
-  pageSize: number = 4;
+  pageSize: number = 6;
   error='';
   private searchAccountNumber: string = '';
 
@@ -65,6 +65,25 @@ export class TransactionAdminComponent implements OnInit {
            }
          });
       }
+     accountControl = new FormControl('');
+
+
+     getByAccount(event?: Event): void {
+          if (event) {
+              event.preventDefault(); // Stop the page from refreshing
+            }
+          console.log("getByAccount")
+          const accountNumber = this.accountControl.value;
+          if (!accountNumber) return;
+              this.http.get<Transaction[]>(`/api/transactions/acct/${accountNumber}`, { withCredentials: true })
+              .subscribe({
+                next: data =>this.handleData(data),
+                error: () => {
+                  console.error('Failed to load transactions');
+                  this.error = 'Could not load transactions';
+                }
+              });
+          }
 
     goToPage(page: number): void {
         if (page >= 0 && page < this.totalPages) {

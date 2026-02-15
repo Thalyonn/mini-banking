@@ -2,6 +2,7 @@
 import { Component, signal, afterNextRender } from '@angular/core'; // Import signal
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 
 export interface Account {
   accountNumber: string;
@@ -12,7 +13,8 @@ export interface Account {
   selector: 'app-account-list',
   templateUrl: './account-list.html',
   styleUrls: ['./account-list.css'],
-  imports: [FormsModule]
+
+  imports: [CommonModule, FormsModule]
 })
 export class AccountListComponent {
   private componentUrl = '/api/accounts';

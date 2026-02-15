@@ -1,9 +1,25 @@
 <div *ngIf="error" class="error">{{ error }}</div>
-<h1> All Accounts </h1>
+<div class ="small-container">
+  <h1> All Accounts </h1>
 
+  <div class="filter-container">
+    <form (submit)="getByAccount($event)">
+      <input
+        class ="accountSearch"
+        type="text"
+        name="accountSearch"
+        placeholder="Search Account"
+        [formControl]="accountControl">
+      <button  class="search-button" type="submit">
+        Search
+      </button>
+    </form>
+  </div>
+</div>
 <div class="card-container">
   <div *ngFor ="let transaction of transactions" class="card">
     <div class="card-header">
+      <span class ="transaction-id">Transaction ID: {{ transaction.transactionId }} </span>
       <span class="timestamp"> {{ transaction.timestamp | date: 'MMM d, h:mm a' }}</span>
     </div>
     <div class="transaction-details">
@@ -19,28 +35,25 @@
           </div>
 
       </div>
-
-      <div class="detail-row">
-        <span class="description">{{ transaction.description }}</span>
-      </div>
     </div>
-    <span class ="transaction-id">Transaction ID: {{ transaction.transactionId }} </span>
 
   </div>
 </div>
 
 <div class="pagination-controls" *ngIf="totalPages > 0">
   <button
+    class="prev-btn"
     (click)="goToPage(currentPage - 1)"
     [disabled]="currentPage === 0">
-    Prev |
+    Prev
   </button>
 
   <span> Page {{ currentPage + 1 }} of {{ totalPages }} </span>
 
   <button
+    class="next-btn"
     (click)="goToPage(currentPage + 1)"
     [disabled]="currentPage >= totalPages - 1">
-    | Next
+    Next
   </button>
 </div>

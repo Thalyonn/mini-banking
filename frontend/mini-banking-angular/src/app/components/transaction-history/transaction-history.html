@@ -1,19 +1,19 @@
 <div *ngIf="error" class="error">{{ error }}</div>
-<h1>{{ headerText }}</h1>
+<h2>{{ headerText }}</h2>
 
 <div class ="small-container">
   <div class="filter-container">
     <form [formGroup]="accountForm" (ngSubmit)="onSubmitDrop()">
       <select id="accountSelect" formControlName="selectedAccount">
-      <option value="" disabled>-- Select an Account --</option>
+      <option value="" > All Accounts </option>
         @for (account of accounts; track account.accountNumber) {
         <option [value]="account.accountNumber">
           {{ account.accountNumber }}
         </option>
         }
       </select>
-      <button class="filter" type="submit" style ="border:1px solid; padding:2px">
-      Search
+      <button class="filter-btn" type="submit" >
+      Filter
       </button>
     </form>
   </div>
@@ -56,16 +56,18 @@
 
 <div class="pagination-controls" *ngIf="totalPages > 0">
   <button
+    class="prev-btn"
     (click)="goToPage(currentPage - 1)"
     [disabled]="currentPage === 0">
-    Prev |
+    Prev
   </button>
 
   <span> Page {{ currentPage + 1 }} of {{ totalPages }} </span>
 
   <button
+    class="next-btn"
     (click)="goToPage(currentPage + 1)"
     [disabled]="currentPage >= totalPages - 1">
-    | Next
+    Next
   </button>
 </div>
