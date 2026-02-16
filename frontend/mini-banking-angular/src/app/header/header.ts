@@ -5,16 +5,18 @@ import { switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-header',
-  standalone: true, // Add this if you aren't using NgModules
-  imports: [RouterLink], // Add this if you aren't using NgModules
+  standalone: true, 
+  imports: [RouterLink], 
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
 export class HeaderComponent {
   isLoggedIn;
+  userRole;
 
   constructor(private auth: AuthService, private router: Router) {
     this.isLoggedIn = this.auth.isAuthenticated;
+    this.userRole = this.auth.userRole;
 
     afterNextRender(() => {
       this.auth.checkAuthStatus().subscribe();

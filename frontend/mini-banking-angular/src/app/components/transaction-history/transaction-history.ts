@@ -98,8 +98,11 @@ private handleData(data: any,filtered=false) {
         event.preventDefault(); // Stop the page from refreshing
       }
       const accountNumber = this.accountForm.value.selectedAccount;
-      if (accountNumber =="")
+      if (accountNumber ==""){
+        this.headerText = "Transaction History for All Your Accounts!";
         this.loadTransactions();
+
+        }
       if (!accountNumber) return;
         this.http.get<Transaction[]>(`${this.componentUrl}/acct/${accountNumber}`, { withCredentials: true })
           .subscribe({

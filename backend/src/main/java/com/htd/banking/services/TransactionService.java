@@ -149,6 +149,7 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
     public Page<TransactionDto> getAllTransactions(Pageable pageable){
 
         Page<Transaction> transactions= transactionRepository.findAll(pageable);
+
         Page<TransactionDto> transactionDtosPage = transactions.map(transaction -> {
             TransactionDto dto = new TransactionDto(transaction);
             return dto;
