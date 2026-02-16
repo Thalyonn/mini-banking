@@ -1,7 +1,6 @@
 package com.htd.banking.controller;
 
 import com.htd.banking.dto.TransactionDto;
-import com.htd.banking.model.Account;
 import com.htd.banking.model.Transaction;
 import com.htd.banking.model.User;
 import com.htd.banking.repository.AccountRepository;
@@ -23,8 +22,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -43,14 +40,7 @@ public class TransactionController {
         this.userService = userService;
 
     }
-    /**
-     * Gets all transactions where the account number was either receiver or sender
-     * */
-    @GetMapping("acct/all/{accountNumber}")
-    public ResponseEntity<List<TransactionDto>> showAllAccountTransactions(@PathVariable("accountNumber")String accountNumber){
-        TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
-        return ResponseEntity.ok(transactionService.getTransactionsByAccount(accountNumber));
-    }
+
     /**
      * Gets all Paged transactions where the account number was either receiver or sender
      * */
@@ -122,14 +112,5 @@ public class TransactionController {
 
         return ResponseEntity.ok(transactionService.getAllTransactions(pageable));
     }
-    /**
-     * view all unpaged
-     * */
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/admin/all")
-    public ResponseEntity<List<Transaction>> showAllTransactionsAdmin(){
-        TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
 
-        return ResponseEntity.ok(transactionService.getAllTransactions());
-    }
 }

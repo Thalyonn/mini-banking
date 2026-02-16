@@ -11,9 +11,11 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 @Transactional
 @SpringBootTest
-public class ValidTransactionsServicesTest extends TransactionsTestsSetups {
+public class ValidTransactionsServicesTest extends TransactionsTests {
 
-
+    /**
+     * Checks that upon successful transfers the transaction entries holds the correct and accurate information and account balances are modified
+     * */
     @Test
     @Rollback(true)
     public void testFunctionalTransfers() throws Exception{
@@ -37,7 +39,9 @@ public class ValidTransactionsServicesTest extends TransactionsTestsSetups {
         assertNotNull(transactionRepository.findByTransactionId(transaction.getTransactionId()));
 
     }
-
+    /**
+     * Checks that upon successful withdrawals the transaction entries holds the correct and accurate information and account balances are modified
+     * */
     @Test
     @Rollback(true) //make it false when needed for debugging
     public void testFunctionalWithdraws() throws Exception{
@@ -55,6 +59,9 @@ public class ValidTransactionsServicesTest extends TransactionsTestsSetups {
 
         assertEquals(BigDecimal.valueOf(90),account1.getBalance());
     }
+    /**
+     * Checks that upon successful deposits the transaction entries holds the correct and accurate information and account balances are modified
+     * */
     @Test
     @Rollback(true) //make it false when needed for debugging
     public void testFunctionalDeposit() throws Exception{

@@ -11,13 +11,7 @@ import java.util.List;
 
 public interface TransactionService {
     Transaction transferFunds(String senderAccount, String receiverAccount, BigDecimal amount, String description, UserDetails userDetails);
-    //List<Transaction> getTransactionsByAccount(String accountNumber);
-    List<TransactionDto> getTransactionsByAccount(String accountNumber);
-
     Page<TransactionDto> getTransactionsByAccount(String accountNumber, Pageable pageable);
-    List<Transaction> getAllTransactions(); // for admin || list or return page??? maybe both if you two want
     Page<TransactionDto> getAllTransactions(Pageable pageable); //for admins
-    //List<Transaction> getAllTransactionByUser(Long userId);
-    List<TransactionDto> getAllTransactionByUser(Long userId);
 
 }

@@ -13,8 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.math.BigDecimal;
-
-public class TransactionsTestsSetups {
+/**
+ * Superclass mostly holding the shared attributes between valid and invalid tests
+ * */
+public class TransactionsTests {
     @Autowired
     protected UserRepository userRepository;
     @Autowired
@@ -32,10 +34,12 @@ public class TransactionsTestsSetups {
     @Autowired
     protected EntityManager entityManager;
     protected UserDetails mockUserDetails;
+    /**
+     * Method to setup existing accounts and users before each test to simulate the database conditions for all the tests
+     * */
     @BeforeEach
     public void setup(){
         testUser = new User();
-        // testUser.setUserId(2L);
         testUser.setUsername("arando");
         testUser.setPassword("password");
         testUser.setRole("Test");

@@ -6,7 +6,6 @@ import com.htd.banking.exception.NegativeAmountException;
 import com.htd.banking.exception.UnauthorizedAccessException;
 import com.htd.banking.model.Account;
 import com.htd.banking.model.Transaction;
-import com.htd.banking.model.User;
 import com.htd.banking.dto.TransactionDto;
 import com.htd.banking.repository.AccountRepository;
 import com.htd.banking.repository.TransactionRepository;
@@ -19,11 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class TransactionService implements com.htd.banking.interfaces.TransactionService {
@@ -36,6 +30,14 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         this.transactionRepository =transactionRepository;
         this.userRepository =userRepository;
     }
+    /**
+     * Service that processes the transferring of funds
+     * @param senderAccount account number of the sender
+     * @param receiverAccount account number of the receiver
+     * @param amount the amount that is being transferred
+     * @param description the description or remarks the sender may want to attach to transaction
+     * @param userDetails used to authenticate that the sender account belong to the logged in user
+     * */
     @Override
     @Transactional
     public Transaction transferFunds(String senderAccount, String receiverAccount, BigDecimal amount, String description,UserDetails userDetails) {
@@ -73,7 +75,13 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
             throw new NegativeAmountException("Amount cannot be Greater than or Equal to zero");
         }
     }
-
+    /**
+     * Method service for processing a withdrawal
+     * @param accountNumber the account number that the money will be withdrawn from
+     * @param amount the amount that is being withdrawn
+     * @param description the description or remarks the sender may want to attach to transaction
+     * @param userDetails used to authenticate that the sender account belong to the logged in user
+     * */
     public Transaction withdraw(String accountNumber, BigDecimal amount, String description, UserDetails userDetails){
         //Account number is losing money
         AccountService accountService =new AccountService(accountRepository,userRepository);
@@ -98,6 +106,13 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         return transaction;
 
     }
+    /**
+     * Method service for processing a deposit
+     * @param accountNumber the account number that the money will be withdrawn from
+     * @param amount the amount that is being deposited
+     * @param description the description or remarks the sender may want to attach to transaction
+     * @param userDetails used to authenticate that the sender account belong to the logged in user
+     * */
     public Transaction deposit(String accountNumber, BigDecimal amount, String description, UserDetails userDetails){
         //accountNumber is gaining money
         AccountService accountService =new AccountService(accountRepository,userRepository);
@@ -120,15 +135,11 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
 
         return transaction;
     }
-    @Override
-    public List<TransactionDto> getTransactionsByAccount(String accountNumber){
-        List<Transaction> transactions = transactionRepository.findByAccountNumber(accountNumber);
-        transactions.sort(Comparator.comparing(Transaction::getTimestamp).reversed());
-
-        return transactions.stream()
-                .map(TransactionDto::new
-                ).collect(Collectors.toList());
-    }
+    /**
+     * Gets all transactions related to the given account number regardless if they are the sender or receiver
+     * @param accountNumber  the account number being filtered through
+     * @param pageable object used to query and ensure pagination
+     * */
     @Override
     public Page<TransactionDto> getTransactionsByAccount(String accountNumber, Pageable pageable){
 
@@ -140,11 +151,9 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         return transactionDtosPage;
 
     }
-
-    @Override
-    public List<Transaction> getAllTransactions(){
-        return transactionRepository.findAll();
-    }
+    /**
+     * Gets all transactions in the database
+     * */
     @Override
     public Page<TransactionDto> getAllTransactions(Pageable pageable){
 
@@ -156,13 +165,10 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
         });
         return transactionDtosPage;
     }
-    @Override
-    public List<TransactionDto> getAllTransactionByUser(Long userId){
-        List <Transaction> transactions = transactionRepository.findAllByUserId(userId);
-        return transactions.stream()
-                .map(TransactionDto::new
-                ).collect(Collectors.toList());
-    }
+    /**
+     * Gets all the user's transactions across all their accounts
+     * @param userId user being queried
+     * */
     public Page<TransactionDto> getAllTransactionByUser(Long userId, Pageable pageable){
         Page <Transaction> transactions = transactionRepository.findAllByUserId(userId,pageable);
         Page<TransactionDto> transactionDtosPage = transactions.map(transaction -> {

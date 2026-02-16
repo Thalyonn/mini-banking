@@ -13,6 +13,9 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
+/**
+ * Holds the transaction information that will be displayed
+ * */
 public class TransactionDto {
 
     private LocalDateTime timestamp;
