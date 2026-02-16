@@ -4,6 +4,8 @@ package com.htd.banking.exceptioncontroller;
 import com.htd.banking.exception.*;
 import org.hibernate.PropertyValueException;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -13,29 +15,33 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @Autowired
+    private MessageSource messageSource;
+
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String,String>> handleIllegalArgument(IllegalArgumentException ex) {
-        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.CONFLICT);
+    public ResponseEntity<Map<String,String>> handleIllegalArgument(IllegalArgumentException ex, Locale locale) {
+        return new ResponseEntity<>(Map.of("error", messageSource.getMessage("illegalArgument", null, locale)), HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(AccountAlreadyExistsException.class)
-    public ResponseEntity<Map<String,String>> handleAccountAlreadyExists(AccountAlreadyExistsException ex) {
-        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.CONFLICT);
+    public ResponseEntity<Map<String,String>> handleAccountAlreadyExists(AccountAlreadyExistsException ex, Locale locale) {
+        return new ResponseEntity<>(Map.of("error", messageSource.getMessage("account.alreadyExists", null, locale)), HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(AccountNotFound.class)
-    public ResponseEntity<Map<String,String>> handleAccountNotFound(AccountNotFound ex) {
-        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.NOT_FOUND);
+    public ResponseEntity<Map<String,String>> handleAccountNotFound(AccountNotFound ex, Locale locale) {
+        return new ResponseEntity<>(Map.of("error", messageSource.getMessage("account.notFound", null, locale)), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<Map<String,String>> handleUserNotFound(UserNotFoundException ex) {
-        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.NOT_FOUND);
+    public ResponseEntity<Map<String,String>> handleUserNotFound(UserNotFoundException ex, Locale locale) {
+        return new ResponseEntity<>(Map.of("error", messageSource.getMessage("userNotFound", null, locale)), HttpStatus.NOT_FOUND);
     }
 
     /**
@@ -46,8 +52,8 @@ public class GlobalExceptionHandler {
      * Generic Bad Request handler
      */
     @ExceptionHandler(HttpClientErrorException.BadRequest.class)
-    public ResponseEntity<Map<String,String>> handleGenericBadRequest(HttpClientErrorException.BadRequest ex) {
-        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.BAD_REQUEST);
+    public ResponseEntity<Map<String,String>> handleGenericBadRequest(HttpClientErrorException.BadRequest ex, Locale locale) {
+        return new ResponseEntity<>(Map.of("error", messageSource.getMessage("badRequest", null, locale)), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(InsufficientBalanceException.class)
@@ -56,13 +62,13 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NegativeAmountException.class)
-    public ResponseEntity<Map<String,String>> handleNegativeAmount(NegativeAmountException ex) {
-        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.BAD_REQUEST);
+    public ResponseEntity<Map<String,String>> handleNegativeAmount(NegativeAmountException ex, Locale locale) {
+        return new ResponseEntity<>(Map.of("error", messageSource.getMessage("negativeAmount", null, locale)), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(UnauthorizedAccessException.class)
-    public ResponseEntity<Map<String,String>> handleUnauthorizedAccess(UnauthorizedAccessException ex) {
-        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.UNAUTHORIZED);
+    public ResponseEntity<Map<String,String>> handleUnauthorizedAccess(UnauthorizedAccessException ex, Locale locale) {
+        return new ResponseEntity<>(Map.of("error", messageSource.getMessage("unauthorizedAccess", null, locale)), HttpStatus.UNAUTHORIZED);
     }
 
     /**
@@ -73,21 +79,21 @@ public class GlobalExceptionHandler {
      * Exists for future proofing (deletion of accounts or direct user input CRUD)
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+    public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(DataIntegrityViolationException ex, Locale locale) {
         Map<String, String> error = new HashMap<>();
         String err = "";
         Throwable cause = ex.getRootCause();
         if (cause instanceof PropertyValueException propertyValueException) {
-            err = "Field cannot be null: " + propertyValueException.getPropertyName(); // Nullable exception
+            err = messageSource.getMessage("propertyValueEX", null, locale) + " " + propertyValueException.getPropertyName(); // Nullable exception
         }
         else if (cause instanceof ConstraintViolationException constraintViolationException) {
             String constraintName = constraintViolationException.getConstraintName();
 
             if (constraintName != null) {
                 if (constraintName.contains("uk") || constraintName.contains("unique")) {
-                    err = "Duplicate Entry Detected!";
+                    err = messageSource.getMessage("duplicateEntry", null, locale);
                 } else if (constraintName.contains("fk")) {
-                    err = "Cannot modify a referenced value!";
+                    err = messageSource.getMessage("foreignKeyEX", null, locale);
                 }
             }
         }
@@ -95,8 +101,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
     @ExceptionHandler (InvalidSenderReceiverException.class)
-    public ResponseEntity<Map<String,String>> handeInvalidSenderReceiver(Exception ex){
-        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.BAD_REQUEST);
-
+    public ResponseEntity<Map<String,String>> handeInvalidSenderReceiver(InvalidSenderReceiverException ex, Locale locale){
+        return new ResponseEntity<>(Map.of("error", messageSource.getMessage("invalidSenderReceiver", null, locale)), HttpStatus.BAD_REQUEST);
     }
 }
