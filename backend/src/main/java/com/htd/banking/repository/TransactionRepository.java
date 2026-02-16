@@ -27,6 +27,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     Transaction findByTransactionId(Long id);
 
+    @Query("SELECT t FROM Transaction t ORDER BY timestamp DESC")
+    Page<Transaction > findAll(Pageable pageable);
 
     @Query("SELECT DISTINCT t FROM Transaction t " +
             "LEFT JOIN t.senderAccount s " + // Explicitly Left Join Sender
