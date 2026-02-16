@@ -1,20 +1,45 @@
-<form class="login-form" (ngSubmit)="onSubmit()">
-  <label>
-    Username:
-    <input type="text" [(ngModel)]="username" name="username" required>
-  </label>
-  <br>
-  <label>
-    Password:
-    <input type="password" [(ngModel)]="password" name="password" required>
-  </label>
-  <br>
-  @if (message()) {
-    <div class="alert warning">
-      {{ message() }}
-    </div>
-  }
-  <button type="submit">Login</button>
-</form>
+<div class="auth-container">
+  <div class="auth-card">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Login to continue</p>
 
-<button class="register-btn" (click)="goToRegister()">Go to Register</button>
+    <form class="auth-form" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label>Username</label>
+        <input
+          type="text"
+          [(ngModel)]="username"
+          name="username"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input
+          type="password"
+          [(ngModel)]="password"
+          name="password"
+          required
+        />
+      </div>
+
+      @if (message()) {
+      <div class="alert warning">
+        {{ message() }}
+      </div>
+      }
+
+      <button type="submit" class="btn primary full-width">
+        Login
+      </button>
+    </form>
+
+    <div class="switch-link">
+      <span>Don't have an account?</span>
+      <button class="btn secondary" (click)="goToRegister()">
+        Register
+      </button>
+    </div>
+  </div>
+</div>

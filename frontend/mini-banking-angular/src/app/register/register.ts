@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
   selector: 'app-register',
   imports: [FormsModule],
   templateUrl: './register.html',
-  styleUrl: './register.css',
+  styleUrl: '../../styles.css',
 })
 export class Register {
 

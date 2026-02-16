@@ -1,3 +1,191 @@
 /* You can add global styles to this file, and also import other style files */
 
-@import "tailwindcss";
+/* ===============================
+   Background (same theme, more life)
+================================= */
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #4cafef, #81c784);
+  background-size: 200% 200%;
+  animation: gradientMove 10s ease infinite;
+}
+
+/* Subtle animated gradient */
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===============================
+   Card
+================================= */
+.auth-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 45px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  animation: fadeSlideUp 0.6s ease;
+  transition: transform 0.3s ease;
+}
+
+.auth-card:hover {
+  transform: translateY(-5px);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-card h1 {
+  margin-bottom: 10px;
+  font-size: 28px;
+  color: #333;
+}
+
+.subtitle {
+  margin-bottom: 30px;
+  font-size: 15px;
+  color: #666;
+}
+
+/* ===============================
+   Form Layout
+================================= */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Floating Label Container */
+.form-group {
+  position: relative;
+  text-align: left;
+}
+
+/* Inputs */
+.form-group input {
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  background: #f9f9f9;
+}
+
+/* Focus glow */
+.form-group input:focus {
+  border-color: #4caf50;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  outline: none;
+}
+
+/* Labels styled modern */
+.form-group label {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  background: white;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4caf50;
+}
+
+/* ===============================
+   Buttons (Enhanced)
+================================= */
+.btn {
+  display: block;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  text-align: center;
+  transition: all 0.25s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #4caf50, #43a047);
+  color: white;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+}
+
+.btn.secondary {
+  background: linear-gradient(135deg, #2196f3, #1976d2);
+  color: white;
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+.btn.secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(33, 150, 243, 0.4);
+}
+
+/* Click effect */
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* ===============================
+   Switch link
+================================= */
+.switch-link {
+  margin-top: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.switch-link span {
+  font-size: 14px;
+  color: #666;
+}
+
+/* ===============================
+   Alerts
+================================= */
+.alert.warning {
+  background: linear-gradient(135deg, #fff3cd, #ffe082);
+  color: #856404;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  animation: shake 0.3s ease;
+}
+
+/* Small shake animation for errors */
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}

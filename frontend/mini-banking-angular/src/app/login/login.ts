@@ -8,7 +8,7 @@ import { ToastService } from '../core/toast'
 @Component({
   selector: 'app-login',
   templateUrl: './login.html',
-  styleUrls: ['./login.css'],
+  styleUrls: ['../../styles.css'],
   standalone: true,
   imports: [FormsModule]
 })
