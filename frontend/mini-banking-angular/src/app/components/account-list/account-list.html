@@ -7,8 +7,15 @@
 <ul>
   @for (acc of accounts(); track acc.accountNumber) {
     <li>
-      <span>Account: {{ acc.accountNumber }}</span>
-      <span>Balance: {{ acc.balance | currency:'PHP' }}</span>
+      <div class="account-header">
+      <span class="account-number">
+        Account: {{ acc.accountNumber }}
+      </span>
+        <span class="account-balance">
+        {{ acc.balance | currency:'PHP' }}
+      </span>
+      </div>
+
       <div class="account-actions">
         <button (click)="openDepositModal(acc.accountNumber)">
           Deposit
@@ -41,28 +48,25 @@
 
     <form (ngSubmit)="submitWithdraw()">
       <div class="form-group">
-        <label>Account:
+        <label>Account</label>
           <input type="text" [value]="selectedAccount()" disabled />
-        </label>
       </div>
 
       <div class="form-group">
-        <label>Amount:
+        <label>Amount</label>
           <input type="number"
                  [(ngModel)]="withdrawAmount"
                  name="amount"
                  required
                  min="0.01"
                  step="0.01" />
-        </label>
       </div>
 
       <div class="form-group">
-        <label>Description:
+        <label>Description</label>
           <input type="text"
                  [(ngModel)]="withdrawDescription"
                  name="description" />
-        </label>
       </div>
 
       <div class="modal-actions">
