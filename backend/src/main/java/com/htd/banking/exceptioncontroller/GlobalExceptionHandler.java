@@ -2,8 +2,10 @@ package com.htd.banking.exceptioncontroller;
 
 
 import com.htd.banking.exception.*;
-import org.apache.coyote.BadRequestException;
+import org.hibernate.PropertyValueException;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -11,7 +13,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -75,11 +76,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         Map<String, String> error = new HashMap<>();
         String err = "";
-        if (ex.getMessage().contains("duplicate")) {
-            err = "Duplicate Entry Detected!"; // Detects duplicate create/update
+        Throwable cause = ex.getRootCause();
+        if (cause instanceof PropertyValueException propertyValueException) {
+            err = "Field cannot be null: " + propertyValueException.getPropertyName(); // Nullable exception
         }
-        else if (ex.getMessage().contains("foreign")) {
-            err = "Cannot delete a referenced value"; // detects foreign key constraint violation
+        else if (cause instanceof ConstraintViolationException constraintViolationException) {
+            String constraintName = constraintViolationException.getConstraintName();
+
+            if (constraintName != null) {
+                if (constraintName.contains("uk") || constraintName.contains("unique")) {
+                    err = "Duplicate Entry Detected!";
+                } else if (constraintName.contains("fk")) {
+                    err = "Cannot modify a referenced value!";
+                }
+            }
         }
         error.put("error", err);
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
