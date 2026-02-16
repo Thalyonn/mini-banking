@@ -16,13 +16,15 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             "LEFT JOIN t.senderAccount s " + // Explicitly Left Join Sender
             "LEFT JOIN t.receiverAccount r " + // Explicitly Left Join Receiver
             "WHERE s.accountNumber = :accountNumber " +
-            "OR r.accountNumber = :accountNumber")
+            "OR r.accountNumber = :accountNumber "+
+            " ORDER BY t.timestamp DESC")
     List<Transaction> findByAccountNumber(@Param("accountNumber")String accountNumber);
     @Query("SELECT t FROM Transaction t " +
             "LEFT JOIN t.senderAccount s " + // Explicitly Left Join Sender
             "LEFT JOIN t.receiverAccount r " + // Explicitly Left Join Receiver
             "WHERE s.accountNumber = :accountNumber " +
-            "OR r.accountNumber = :accountNumber")
+            "OR r.accountNumber = :accountNumber" +
+            " ORDER BY t.timestamp DESC")
     Page<Transaction> findByAccountNumber(@Param("accountNumber")String accountNumber, Pageable pageable);
 
     Transaction findByTransactionId(Long id);
