@@ -1,3 +1,8 @@
+h2 {
+  font-size: 30px;
+  color: #2c3e50;
+  padding:10px;
+}
 
 .card-container {
     display:flex;
