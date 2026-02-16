@@ -115,7 +115,7 @@ public class TransactionController {
      * */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin")
-    public ResponseEntity<Page<?>> showAllTransactionsAdminPaged(@RequestParam(defaultValue = "0") int page,
+    public ResponseEntity<Page<TransactionDto>> showAllTransactionsAdminPaged(@RequestParam(defaultValue = "0") int page,
                                                                            @RequestParam(defaultValue = "4") int size){
         TransactionService transactionService =new TransactionService(accountRepository,transactionRepository,userRepository);
         Pageable pageable = PageRequest.of(page, size);

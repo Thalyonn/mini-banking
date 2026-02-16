@@ -94,5 +94,9 @@ public class GlobalExceptionHandler {
         error.put("error", err);
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
+    @ExceptionHandler (InvalidSenderReceiverException.class)
+    public ResponseEntity<Map<String,String>> handeInvalidSenderReceiver(Exception ex){
+        return new ResponseEntity<>(Map.of("error", ex.getMessage()), HttpStatus.BAD_REQUEST);
 
+    }
 }
