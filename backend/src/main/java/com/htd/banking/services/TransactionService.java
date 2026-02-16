@@ -1,6 +1,7 @@
 package com.htd.banking.services;
 
 import com.htd.banking.exception.InsufficientBalanceException;
+import com.htd.banking.exception.InvalidSenderReceiverException;
 import com.htd.banking.exception.NegativeAmountException;
 import com.htd.banking.exception.UnauthorizedAccessException;
 import com.htd.banking.model.Account;
@@ -37,9 +38,10 @@ public class TransactionService implements com.htd.banking.interfaces.Transactio
     }
     @Override
     @Transactional
-    public Transaction transferFunds(String senderAccount, String receiverAccount, BigDecimal amount, String description,UserDetails userDetails){
+    public Transaction transferFunds(String senderAccount, String receiverAccount, BigDecimal amount, String description,UserDetails userDetails) {
         AccountService accountService =new AccountService(accountRepository,userRepository);
-
+        if(senderAccount.equalsIgnoreCase(receiverAccount))
+            throw new InvalidSenderReceiverException("Sender and Receiver account cannot be the same!");
         Account accountSender = accountService.getAccountByNumber(senderAccount);
         Account accountReceiver = accountService.getAccountByNumber(receiverAccount);
         if (!accountSender.getUser().getUsername().equals(userDetails.getUsername())) {
