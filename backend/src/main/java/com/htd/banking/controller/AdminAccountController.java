@@ -15,12 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/*
-* TO DO: SET UP SECURITY CONFIG TO MAKE THESE ENDPOINTS
-* ADMIN ONLY BESIDES THE PRE AUTHORIZE
-*
-*
-* */
+/**
+ * The type Admin account controller.
+ */
 @RestController
 @RequestMapping("/api/admin/accounts")
 @PreAuthorize("hasRole('ADMIN')")
@@ -28,10 +25,20 @@ public class AdminAccountController {
 
     private final AccountService accountService;
 
+    /**
+     * Instantiates a new Admin account controller.
+     *
+     * @param accountService the account service
+     */
     public AdminAccountController(AccountService accountService) {
         this.accountService = accountService;
     }
 
+    /**
+     * Gets all accounts.
+     *
+     * @return the all accounts
+     */
     @GetMapping
     public ResponseEntity<List<AccountResponse>> getAllAccounts() {
         List<Account> accounts = accountService.getAllAccounts();
@@ -40,7 +47,13 @@ public class AdminAccountController {
         );
     }
 
-    //get all accounts (paged)
+    /**
+     * Gets all accounts paged.
+     *
+     * @param pageable the pageable
+     * @return the all accounts paged
+     */
+//get all accounts (paged)
     @GetMapping("/paged")
     public ResponseEntity<Page<AccountResponse>> getAllAccountsPaged(Pageable pageable) {
         Page<Account> accounts = accountService.getAllAccounts(pageable);
@@ -48,6 +61,12 @@ public class AdminAccountController {
         return ResponseEntity.ok(responsePage);
     }
 
+    /**
+     * Gets accounts by user.
+     *
+     * @param userId the user id
+     * @return the accounts by user
+     */
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<AccountResponse>> getAccountsByUser(@PathVariable Long userId) {
         List<Account> accounts = accountService.getAccountsByUser(userId);
@@ -56,7 +75,14 @@ public class AdminAccountController {
         );
     }
 
-    //get accounts by userId (paged)
+    /**
+     * Gets accounts by user paged.
+     *
+     * @param userId   the user id
+     * @param pageable the pageable
+     * @return the accounts by user paged
+     */
+//get accounts by userId (paged)
     @GetMapping("/user/{userId}/paged")
     public ResponseEntity<Page<AccountResponse>> getAccountsByUserPaged(
             @PathVariable Long userId, Pageable pageable) {
@@ -65,12 +91,24 @@ public class AdminAccountController {
         return ResponseEntity.ok(responsePage);
     }
 
+    /**
+     * Gets account by id.
+     *
+     * @param accountId the account id
+     * @return the account by id
+     */
     @GetMapping("/{accountId}")
     public ResponseEntity<AccountResponse> getAccountById(@PathVariable Long accountId) {
         Account account = accountService.getAccountById(accountId);
         return ResponseEntity.ok(new AccountResponse(account));
     }
 
+    /**
+     * Gets account by number.
+     *
+     * @param accountNumber the account number
+     * @return the account by number
+     */
     @GetMapping("/number/{accountNumber}")
     public ResponseEntity<AccountResponse> getAccountByNumber(@PathVariable String accountNumber) {
         Account account = accountService.getAccountByNumber(accountNumber);

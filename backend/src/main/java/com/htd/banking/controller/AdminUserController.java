@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * The type Admin user controller.
+ */
 @RestController
 @RequestMapping("/api/admin/users")
 @PreAuthorize("hasRole('ADMIN')")
@@ -21,11 +24,21 @@ public class AdminUserController {
 
     private final UserService userService;
 
+    /**
+     * Instantiates a new Admin user controller.
+     *
+     * @param userService the user service
+     */
     public AdminUserController(UserService userService) {
         this.userService = userService;
     }
 
-    //gets all regular users, aka users that have role USER only (list)
+    /**
+     * Gets all regular users.
+     *
+     * @return the all regular users
+     */
+//gets all regular users, aka users that have role USER only (list)
     @GetMapping("/regular")
     public ResponseEntity<List<UserResponse>> getAllRegularUsers() {
         List<User> users = userService.getAllRegularUsers();
@@ -34,7 +47,13 @@ public class AdminUserController {
         );
     }
 
-    //get all regular users (paged)
+    /**
+     * Gets all regular users paged.
+     *
+     * @param pageable the pageable
+     * @return the all regular users paged
+     */
+//get all regular users (paged)
     @GetMapping("/regular/paged")
     public ResponseEntity<Page<UserResponse>> getAllRegularUsersPaged(Pageable pageable) {
         Page<User> users = userService.getAllRegularUsers(pageable);
@@ -42,7 +61,13 @@ public class AdminUserController {
         return ResponseEntity.ok(responsePage);
     }
 
-    //get user by ID
+    /**
+     * Gets user by id.
+     *
+     * @param userId the user id
+     * @return the user by id
+     */
+//get user by ID
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long userId) {
         return userService.getUserById(userId)

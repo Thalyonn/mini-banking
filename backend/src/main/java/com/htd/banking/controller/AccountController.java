@@ -19,16 +19,32 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * The type Account controller.
+ */
 @RestController
 @RequestMapping("/api/accounts")
 public class AccountController {
     private final AccountService accountService;
     private final UserService userService;
+
+    /**
+     * Instantiates a new Account controller.
+     *
+     * @param accountService the account service
+     * @param userService    the user service
+     */
     public AccountController(AccountService accountService, UserService userService) {
         this.accountService = accountService;
         this.userService = userService;
     }
 
+    /**
+     * Create account response entity.
+     *
+     * @param userDetails the user details
+     * @return the response entity
+     */
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(@AuthenticationPrincipal UserDetails userDetails) {
         if (userDetails == null) {
@@ -43,6 +59,13 @@ public class AccountController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new AccountResponse(account));
     }
 
+    /**
+     * Gets balance.
+     *
+     * @param accountNumber the account number
+     * @param userDetails   the user details
+     * @return the balance
+     */
     @GetMapping("/{accountNumber}/balance")
     public ResponseEntity<BalanceResponse> getBalance(
             @PathVariable String accountNumber,
@@ -51,6 +74,12 @@ public class AccountController {
         return ResponseEntity.ok(new BalanceResponse(accountNumber, balance));
     }
 
+    /**
+     * Gets my accounts.
+     *
+     * @param userDetails the user details
+     * @return the my accounts
+     */
     @GetMapping
     public ResponseEntity<List<AccountResponse>> getMyAccounts(@AuthenticationPrincipal UserDetails userDetails) {
         if (userDetails == null) {
